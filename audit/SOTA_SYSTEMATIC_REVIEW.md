@@ -1,7 +1,7 @@
 # SOTA review — current-source audit (in progress)
 
 **Audit date:** 2026-11-28
-**Scope of this increment:** full-text review of sixteen directly relevant primary works.
+**Scope of this increment:** full-text review of sixteen directly relevant primary works, with two additional published 2026 adjacent studies screened for scope.
 **Status:** preliminary; this is not a completed systematic review and does not establish novelty.
 
 ## Method and limits
@@ -116,7 +116,21 @@ Primary full text: [Springer Nature open-access article, DOI 10.1007/s11063-022-
 
 This full-text paper establishes a formal relationship between local abductive explanations (“why this prediction?”) and contrastive explanations (“what change would alter it?”): each family is the set of minimal hitting sets of the other, using the MUS/MCS duality. Consequently, minimal sufficient explanations and minimal change explanations, and their enumeration, are mature formal-XAI topics. TracePolicy must locate its contribution in the particular semantics of retained trace events and policy rules, its version binding, and any independently verified certificates; inclusion-minimality and MUS/MCS-style reasoning alone are not novel contributions.
 
-Primary source: [full Springer chapter, AIxIA 2020 proceedings (published 2021), DOI 10.1007/978-3-030-77091-4_21](https://doi.org/10.1007/978-3-030-77091-4_21), pp. 335–355; [author-hosted full text](https://alexeyignatiev.github.io/assets/pdf/inams-aiia20-preprint.pdf).
+Primary source: [published Springer chapter, AIxIA 2020 proceedings (published 2021), DOI 10.1007/978-3-030-77091-4_21](https://doi.org/10.1007/978-3-030-77091-4_21), pp. 335–355. The cited object is the published proceedings chapter; a preprint copy is not used as the bibliographic authority.
+
+## Additional published 2026 adjacent studies screened
+
+### Epalle and Dara (2026), confusion-aware alert triage
+
+This published Applied Sciences article combines per-attack-type reliability estimates, SHAP-based explanation checks, and a three-way alert-routing policy on UNSW-NB15 and CIC-IDS2017. It is relevant to the manuscript's treatment of IDS explanation quality and operational utility, but its explanandum is an ML detector's predicted attack class and its routing decision. It does not address explicit event/rule retention under a fixed policy semantics, so it is adjacent evaluation literature rather than a direct formal collision. The authors identify analyst evaluation as future work, which also illustrates that a proposed analyst-facing interface and demonstrated analyst utility are different claims.
+
+Primary published source: [Applied Sciences 16(21), 10746 (2026), DOI 10.3390/app162110746](https://doi.org/10.3390/app162110746); [publisher full text](https://www.mdpi.com/2076-3417/16/21/10746).
+
+### Heo and Baik (2026), XAI-IDF
+
+This published proof-of-concept integrates tabular IDS, SHAP, evidence packaging, event correlation, timeline reconstruction, and controlled MITRE ATT&CK mapping. Its evaluation uses anonymous generated features and simulated incidents, and the article expressly limits its ATT&CK results to rule coherence rather than operational or expert-validated mapping. It is relevant as recent applied integration work, but does not define TracePolicy's formal decision-preserving event/rule intervention problem. Its evidence packaging and event correlation are therefore adjacent system functions, not evidence of a direct novelty collision or comparative superiority.
+
+Primary published source: [International Journal of Advanced Smart Convergence 15(3), 131–147 (2026), DOI 10.7236/IJASC.2026.15.3.131](https://doi.org/10.7236/IJASC.2026.15.3.131); [publisher full text and article record](https://koreascience.kr/article/JAKO202627543329699.page).
 
 ## Collision findings
 
@@ -144,8 +158,9 @@ Primary source: [full Springer chapter, AIxIA 2020 proceedings (published 2021),
 - Compare the paired event/edit AXp pilot with Artelt et al. (2023), including exact explanandum, feature/edit interventions, minimality, selection of changed cases, and the explanation-persistence objective.
 - Review further policy debugging, provenance-based explanation, temporal/versioned policies, and distributed monitoring sources, including sources already collected in `revision_audit/literature_evidence.md`; the additional full texts narrow but do not exhaust these topics.
 - Search for work post-dating the manuscript’s current literature cutoff and confirm publication/version metadata from publisher or proceedings records.
+- Apply the manuscript bibliography inclusion rule recorded in `audit/PREPRINT_CITATION_POLICY.md`: cite a peer-reviewed publication version when one exists; keep unpublished preprints out of the manuscript bibliography and use them only as internal discovery leads. Verify all source versions before final bibliography freeze.
 - Establish whether the contribution is substantial enough for the current Computers & Security submission policy; journal-fit remains an independent blocking issue in `SCIENTIFIC_GAP_REGISTER.csv`.
 
 ## Phase decision
 
-**NO-GO for closing Phase 2.** Fifteen full texts are reviewed and they materially narrow the defensible novelty framing, but the prescribed topic coverage and full-text collision matrix are incomplete. No claim of originality or journal suitability is made by this increment.
+**NO-GO for closing Phase 2.** Sixteen full texts are reviewed and two additional published adjacent studies are screened. They materially narrow the defensible novelty framing, but the prescribed topic coverage and full-text collision matrix are incomplete. No claim of originality or journal suitability is made by this increment.
