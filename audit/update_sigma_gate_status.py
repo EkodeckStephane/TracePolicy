@@ -11,7 +11,7 @@ data = json.loads(gate_path.read_text(encoding="utf-8"))
 gates = data["gates"]
 screen = "audit/EXTERNAL_POLICY_BENCHMARK_CANDIDATE_SCREEN_2026-11-28.md"
 replay = "audit/SIGMA_PINNED_REPLAY_2026-11-28.json"
-addendum = "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md"
+addendum = "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
 
 for gate_name in ("G8", "G9"):
     evidence = gates[gate_name]["evidence"]
@@ -47,6 +47,9 @@ data["decision"] = "NO-GO"
 data["unconditional_scientific_go"] = False
 data["submission_ready"] = False
 data["latest_addendum"] = addendum
+data["repository"]["audit_commit"] = "606828283af0d09da0c567ddfb6fdbc5c0e5e90b"
+data["repository"]["audit_ci_run"] = "46185146933"
+data["repository"]["audit_ci_conclusion"] = "success"
 gate_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 json.loads(gate_path.read_text(encoding="utf-8"))
 print("Updated G8/G9/G14 evidence; all remain NOT VERIFIED; decision remains NO-GO.")

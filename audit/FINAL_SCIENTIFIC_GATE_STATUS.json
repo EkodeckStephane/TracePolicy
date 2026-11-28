@@ -4,7 +4,10 @@
     "branch": "revision/cose-2026-review",
     "commit": "05ccb4cf91ea8baeb43617a718a71653c2403b49",
     "ci_run": "46178672277",
-    "ci_conclusion": "success"
+    "ci_conclusion": "success",
+    "audit_commit": "606828283af0d09da0c567ddfb6fdbc5c0e5e90b",
+    "audit_ci_run": "46185146933",
+    "audit_ci_conclusion": "success"
   },
   "decision": "NO-GO",
   "unconditional_scientific_go": false,
@@ -92,7 +95,8 @@
         "audit/WAZUH_ATTACK_DATA_CANDIDATE_SCREEN_2026-11-28.md",
         "audit/EXTERNAL_POLICY_BENCHMARK_CANDIDATE_SCREEN_2026-11-28.md",
         "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md"
+        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
+        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
       ],
       "reason": "No untouched independent confirmatory holdout for the claimed scope is established. Four Sigma rule-linked positive regression samples were replayed under pre-change and current rules; all eight runs matched, so they verify preservation of attached positives only. Sample terms remain unverified for redistribution, and these cases do not establish independent generalization. Wazuh/Attack Data screening found no compatible pre-existing trace for the versioned rule changes examined."
     },
@@ -110,7 +114,8 @@
         "audit/WAZUH_ATTACK_DATA_CANDIDATE_SCREEN_2026-11-28.md",
         "audit/EXTERNAL_POLICY_BENCHMARK_CANDIDATE_SCREEN_2026-11-28.md",
         "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md"
+        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
+        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
       ],
       "reason": "The pinned Sigma replay produced one match under both rule versions for each of four positive rule-linked samples; no old/new decision change was observed. This is a narrow regression check, not evidence of differential explanation value. Margrave has direct pair-valued change-impact output and AXp theory covers minimal sufficient sets; no fair comparison, independent generalization, or task utility is established."
     },
@@ -159,7 +164,8 @@
         "audit/POLICY_VERSION_DIFFERENTIAL_ANALYSIS.md",
         "../audit/FINAL_CONTINUATION_ADDENDUM_2026-11-27.md",
         "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md"
+        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
+        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
       ],
       "reason": "The restricted-family composability result, the absence of advantage in the Docker union sample, and the Sigma replay with no old/new decision changes are recorded. A complete negative-results register still requires audit."
     },
@@ -190,7 +196,7 @@
     "G15"
   ],
   "report": "audit/FINAL_Q1_GO_NO_GO_REPORT.md",
-  "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
+  "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md",
   "latest_increment": {
     "date": "2026-11-28",
     "scope": "Restricted policy-class composability characterization; citation registry, prior-art comparison and manuscript positioning retained",
