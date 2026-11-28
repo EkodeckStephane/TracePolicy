@@ -1,0 +1,82 @@
+{
+  "date": "2026-11-28",
+  "source_repository": "https://github.com/SigmaHQ/sigma",
+  "source_commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df",
+  "engine": {
+    "name": "evtx-sigma-checker-win",
+    "release_repository": "https://github.com/NextronSystems/evtx-baseline",
+    "release_tag": "v0.8.5",
+    "size_bytes": 8155136,
+    "sha256": "813fdd73e93dae4659467fd6942861902165b0f92b52daee51412bedce08be61",
+    "signature_status": "unsigned executable; release tag v0.8.5 is marked as verified on GitHub"
+  },
+  "log_source_configuration": {
+    "path": "tests/thor.yml",
+    "sha256": "8e72d9223e2c3c1d2d647b08e10118a3a067975ce7eba37dc1623f9d79604120"
+  },
+  "invocation_template": "evtx-sigma-checker-win --log-source <pinned tests/thor.yml> --rule-path <directory containing exactly the historical rule version> --evtx-path <directory containing exactly the unchanged EVTX sample>",
+  "cases": [
+    {
+      "title": "Default RDP Port Changed to Non Standard Port",
+      "sample_path": "regression_data/rules/windows/registry/registry_set/registry_set_change_rdp_port/509e84b9-a71a-40e0-834f-05470369bd1e.evtx",
+      "sample_commit": "c141859b83eb730ae7bb26ab44577634e722c42c",
+      "sample_git_blob_sha1": "26a6abf83c3f1c0e87d1a8c9d9259e5525f19488",
+      "sample_sha256": "2cc791cec630b279e784d0e275cfedb956dcfa07f64709231ba1438f3cf35085",
+      "rule_path": "rules/windows/registry/registry_set/registry_set_change_rdp_port.yml",
+      "old_rule_commit": "c141859b83eb730ae7bb26ab44577634e722c42c",
+      "old_rule_git_blob_sha1": "c7c1c1d026150a80f6901bd49cb5cbd655398a0f",
+      "new_rule_commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df",
+      "new_rule_git_blob_sha1": "6d873d8dfcf970e414a3d8f8ebd850d91de151ed",
+      "change_predicate_observation": "The reported matched event has Details DWORD 0x00001189 (port 4489), not the new plain-3389 exclusion value.",
+      "old_result": {"exit_code": 0, "matches": 1},
+      "new_result": {"exit_code": 0, "matches": 1}
+    },
+    {
+      "title": "Suspicious Double Extension Files",
+      "sample_path": "regression_data/rules/windows/file/file_event/file_event_win_susp_double_extension/b4926b47-a9d7-434c-b3a0-adc3fa0bd13e.evtx",
+      "sample_commit": "583537e26d32f8be724d1a3688f1b11c7f242c38",
+      "sample_git_blob_sha1": "5a11d896e0518f70786cc488c0e72505d5f27046",
+      "sample_sha256": "597d22fe26de4d1da21a99791f4e449c1149966d21a5d72afd67f1a87a471112",
+      "rule_path": "rules/windows/file/file_event/file_event_win_susp_double_extension.yml",
+      "old_rule_commit": "583537e26d32f8be724d1a3688f1b11c7f242c38",
+      "old_rule_git_blob_sha1": "aa594cc217ba6b3b123aca1a390df2162e9b9b42",
+      "new_rule_commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df",
+      "new_rule_git_blob_sha1": "c4f7b3359fada44d872602fd6b9787d24bc89556",
+      "change_predicate_observation": "The reported matched event contains none of the newly excluded .svg.svg, .png.svg, .jpg.svg, or .jpeg.svg suffixes.",
+      "old_result": {"exit_code": 0, "matches": 1},
+      "new_result": {"exit_code": 0, "matches": 1}
+    },
+    {
+      "title": "Potential In-Memory Execution Using Reflection.Assembly",
+      "sample_path": "regression_data/rules/windows/powershell/powershell_script/posh_ps_dotnet_assembly_from_file/ddcd88cb-7f62-4ce5-86f9-1704190feb0a.evtx",
+      "sample_commit": "583537e26d32f8be724d1a3688f1b11c7f242c38",
+      "sample_git_blob_sha1": "7a4ca73fe48e82335fc84b6446320bf39575871a",
+      "sample_sha256": "d59146e5ef2e75d68a8c15b2e125fb0cd0eb7119f97ca4c050ce1f4fb29aa838",
+      "rule_path": "rules/windows/powershell/powershell_script/posh_ps_dotnet_assembly_from_file.yml",
+      "old_rule_commit": "583537e26d32f8be724d1a3688f1b11c7f242c38",
+      "old_rule_git_blob_sha1": "e34b42e477a07c0652b1c0122a6f82628961466c",
+      "new_rule_commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df",
+      "new_rule_git_blob_sha1": "dce0a25ce625612834c0d9a33372013ecf86351f",
+      "change_predicate_observation": "The reported matched event contains none of the SQLPS path, SQL Server path, or SQLSERVER command strings used by the new false-positive filter.",
+      "old_result": {"exit_code": 0, "matches": 1},
+      "new_result": {"exit_code": 0, "matches": 1}
+    },
+    {
+      "title": "DllUnregisterServer Function Call Via Msiexec.EXE",
+      "sample_path": "regression_data/rules/windows/process_creation/proc_creation_win_msiexec_dll/84f52741-8834-4a8c-a413-2eb2269aa6c8.evtx",
+      "sample_commit": "583537e26d32f8be724d1a3688f1b11c7f242c38",
+      "sample_git_blob_sha1": "760ce6566f040eede87ca1e57b2364bdefc3d14e",
+      "sample_sha256": "b5fd2576da19507ba2b9e544f74446a0b68f4de8374bbfcd1d63af7cc1143d1d",
+      "rule_path": "rules/windows/process_creation/proc_creation_win_msiexec_dll.yml",
+      "old_rule_commit": "583537e26d32f8be724d1a3688f1b11c7f242c38",
+      "old_rule_git_blob_sha1": "142a9acb38448b61a32fca882bc2b2ce972ba322",
+      "new_rule_commit": "ddf1d4f87fd283513ac1dbf7e178c8a4064047df",
+      "new_rule_git_blob_sha1": "ed633964a015a0feac8aee3649d764b10f102196",
+      "change_predicate_observation": "The reported matched event contains no MsiHandler.dll command-line exclusion; the added OriginalFileName alternative is not isolated because the Image selector also matches.",
+      "old_result": {"exit_code": 0, "matches": 1},
+      "new_result": {"exit_code": 0, "matches": 1}
+    }
+  ],
+  "interpretation": "All eight rule/sample runs matched. In the reported matched records, the new false-positive predicates are absent; for Msiexec, the selector correction is not isolated from the matching Image branch. The cases are rule-linked positive regression examples. They establish that the studied rule edits preserve these examples, but show no old/new decision difference and do not test independent generalization, negative examples, analyst utility, or population-level prevalence.",
+  "data_handling": "Raw telemetry, rendered checker output containing event contents, and the downloaded executable are temporary audit inputs and are excluded from redistribution. Sample-specific redistribution terms were not verified."
+}

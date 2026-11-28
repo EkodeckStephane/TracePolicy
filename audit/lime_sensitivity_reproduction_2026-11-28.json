@@ -31,11 +31,11 @@
   "hashes": {
     "source_script": "d0c45569cf1f28133d48329148c2f7ebabf22397f11cef28095ec5de3ba0276a",
     "historical_benchmark": "65057959a9652fdb16ad5ce53a6f82c2b09f6fa8d5d4665c92889382d6b5959c",
-    "fresh_benchmark": "5a66f99d96d63a982a07d4398244bed08ad55c4923650e6a8cd1d7810bbfb870",
+    "fresh_benchmark": "d15274e099d3ac101c5252fed8800dd32fe0b1b186eb541ca88373e0eb0b94ca",
     "historical_case_study": "14da991bdf1bce84d56db8c52c29f2bbe665ad729c1cf051f41fa8a8e6fc377c",
     "historical_summary": "7684cd17e98dbbb211722f2942eb97905dd1f6c0569c0c7d32301bc5beb94cad",
-    "fresh_domain_audit": "86639cb7a966e94cf268dad35018c3b484a0d9c0960fc40c71cd14761b0d57ca",
-    "fresh_environment": "6d9cf16d40e3e246507eab905fbc73cc6b8a960607baf9780324ca9dcb44d107"
+    "fresh_domain_audit": "ee94b41dc3443bb04a34add54a4a6bdf445910076277bd4d534e033241837fd6",
+    "fresh_environment": "e7384ec55c731ecd9764748e5a80479f56daf705cb87815d833eb478c3c8ede2"
   },
   "limitations": [
     "This is exact computational reproduction, not independent implementation replication.",
@@ -43,4 +43,3 @@
     "LIME outputs depend on the recorded implementation and environment; wall-clock times are excluded from equality checks."
   ]
 }
-

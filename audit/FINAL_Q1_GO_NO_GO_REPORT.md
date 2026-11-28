@@ -1,3 +1,11 @@
+## Update: 2026-11-28F
+
+Ten recent bibliography additions were checked against Semantic Scholar. Seven DOI records matched; three returned HTTP 429 after three attempts and were adjudicated using publisher/proceedings records. The audit found that Semantic Scholar can surface an earlier preprint year or misclassify a conference proceeding, so its metadata is treated as a locator and cross-check, not as the authoritative final citation record. Two bibliographic issues were corrected: Forgy's title wording and the published WIP suffix for Hasel Mehri et al.; registry DOI coverage now matches all 47 BibTeX DOI fields. The full SACMAT 2026 publisher-version paper establishes policy-feature causes with sufficiency and minimality, strengthening the prior-art collision. Publication-year/record discrepancies remain under source-level reconciliation; G13 and G1 remain NOT VERIFIED and the decision remains NO-GO. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28F.md`.
+
+## Update: 2026-11-28E
+
+A direct proof now maps every single-version event-rule core to a standard local AXp of the classifier induced by the retention evaluator. Cooper and Amgoud ECAI 2023 also examine constraint-aware AXp variants; under the manuscript definition every retention mask is admissible, so the standard AXp correspondence applies. This narrows the novelty claim: the explanation principle and minimality are inherited, and candidate contribution rests on the domain-specific evaluator semantics and independently evidenced utility. A peer-reviewed preprint-version source was not cited; the published ECAI proceedings record and full text were used. The submission bibliography has 67 entries (47 DOI fields), with no preprints. Semantic Scholar reconciliation for five recent additions remains open. The rebuilt manuscript and response pass audit/verify_final_package.py. Overall decision remains NO-GO; see audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28E.md.
+
 # Rapport final d’audit scientifique Q1 — 28 novembre 2026
 
 ## Décision
@@ -7,6 +15,9 @@
 Le registre structuré des portes figure dans `audit/FINAL_SCIENTIFIC_GATE_STATUS.json`. Le statut `PASS` est limité aux exigences effectivement vérifiées dans leur périmètre. Les statuts `NOT VERIFIED` signalent l’absence de preuve suffisante pour le périmètre revendiqué.
 
 ## Éléments vérifiés dans cette continuation
+
+- La soumission cite désormais des travaux évalués par les pairs sur les ancres temporelles de systèmes dynamiques et l’explication de violations dans les systèmes à événements discrets (pour Gössler et al., seul l’aperçu éditeur est accessible). Un preprint LTLf repéré pendant la veille est exclu du manuscrit, de la réponse, de la lettre et de la bibliographie de soumission; il reste uniquement dans l’audit interne comme piste non validée. La cartographie interne comprend 21 sources, dont 18 textes intégraux évalués par les pairs, deux notices/aperçus éditeur et cette piste non évaluée. Cette distinction ne résout pas le verrou d’originalité.
+- La revue en texte intégral a été étendue à 18 sources primaires pertinentes. DEBAC (EuCNC/6G Summit 2025) traite les décisions d’accès adaptatives expliquées à partir d’un score comportemental; Maseno et al. (2026) proposent une évaluation quantitative de la fiabilité des explications d’IDS fondées sur l’apprentissage automatique. Les deux références sont intégrées au manuscrit et à la matrice comparative. Ce complément resserre les revendications admissibles, mais ne démontre pas l’originalité propre à TracePolicy.
 
 - Le modèle sémantique indépendant avait contrôlé 94 160 paires politique/trace, 1 401 136 masques et 71 752 explications avec témoins, sans divergence dans son domaine généré. Ce contrôle est fini et borné; il ne prouve pas les propriétés pour toute politique ni pour tout état initial.
 - L’ablation E-only/R-only/Union/E+R a été étendue à 239 alertes provenant de 120 strates non vides sur 30 workloads figés. Les 335 unions séparées étaient suffisantes dans le domaine conjoint; chaque cas possédait au moins une union égale à un noyau conjoint minimal. Les neuf fixtures contrôlées fournissent 11 unions suffisantes. Le contre-exemple sémantique construit montre toujours deux unions croisées insuffisantes sur quatre. Le corpus observé n’établit pas une défaillance fréquente; le contre-exemple ne mesure pas sa fréquence opérationnelle.
@@ -31,11 +42,11 @@ La vérification directe des textes intégraux précise le risque de nouveauté 
 | Porte | Statut | Conclusion vérifiable |
 |---|---|---|
 | G0 — critiques des reviewers | NOT VERIFIED | Les 18 réponses sont présentes et les documents sont cohérents; plusieurs objections scientifiques restent non résolues par des preuves. |
-| G1 — originalité centrale | NOT VERIFIED | Artelt et al. expliquent déjà les changements de systèmes par comparaison d’explications; le nouvel objet événement/édition est un AXp pair-valué dont la distinction et l’utilité restent à établir. |
+| G1 — originalité centrale | NOT VERIFIED | Le préprint LTLf 2026 couvre directement les AXp/CXp temporels sur traces (résultats non évalués par les pairs); Gössler et al. décrivent aussi les explications de violations sur exécutions de systèmes discrets, mais seul l’aperçu éditeur est accessible. Margrave et les AXp génériques restent des collisions. La valeur propre de l’intervention sur les règles n’est pas démontrée. |
 | G2 — preuves et hypothèses | NOT VERIFIED | Des preuves et un vérificateur fini existent; l’audit indépendant exhaustif des théorèmes et des cas limites n’est pas terminé. |
 | G3 — valeur de l’explication conjointe | NOT VERIFIED | Le corpus étendu ne montre pas d’échec de composition; le témoin construit ne donne pas une fréquence opérationnelle. |
 | G4 — composabilité | NOT VERIFIED | Le critère exact se ramène à la présence d’un noyau conjoint minimal; aucune caractérisation structurelle utile de classe de politiques n’est établie. |
-| G5 — comparaison équitable au SOTA | NOT VERIFIED | Plusieurs comparateurs sont évalués, mais la cartographie native/adaptée/certifiée et l’équité ne sont pas auditées pour tous les travaux pertinents. |
+| G5 — comparaison équitable au SOTA | NOT VERIFIED | Vingt sources primaires sont cartographiées : dix-neuf textes intégraux, dont un préprint non évalué par les pairs, et un article vérifié uniquement à partir de l’aperçu éditeur. La comparaison native/adaptée/certifiée reste incomplète. |
 | G6 — ablation essentielle | PASS | Les quatre configurations et familles de noyaux ont été évaluées dans le périmètre Docker/fixtures, avec vérification de toutes les unions échantillonnées et intégration au manuscrit. |
 | G7 — passage à l’échelle | PASS | Le prototype borne l’énumération à 18 unités et rapporte une campagne contrôlée de 126 exécutions sur 5–18 unités; les revendications restent bornées à ce périmètre. |
 | G8 — validation externe | NOT VERIFIED | Aucun jeu de confirmation indépendant adapté à l’estimand revendiqué n’est établi. |
@@ -43,7 +54,7 @@ La vérification directe des textes intégraux précise le risque de nouveauté 
 | G10 — pertinence opérationnelle/distribuée | NOT VERIFIED | Les preuves système sont bornées; perturbations distribuées complètes et bénéfice analyste mesuré manquent. |
 | G11 — cohérence revendications/preuves | NOT VERIFIED | Les documents récents et résultats ajoutés sont alignés; la matrice complète C01–C13 et toutes les dépendances ne sont pas clôturées. |
 | G12 — snapshot reproductible | NOT VERIFIED | Commit, CI et manifeste de paquet sont vérifiés; la reproduction complète depuis un clone propre avec environnement transitif verrouillé reste incomplète. |
-| G13 — références vérifiées | NOT VERIFIED | Les références proches ont été contrôlées à partir de textes intégraux; une vérification documentée exhaustive de toute la bibliographie reste à achever. |
+| G13 — références vérifiées | NOT VERIFIED | La bibliographie de soumission compte 62 entrées, dont 42 avec DOI; l’audit compte une fiche par entrée. Cinq ajouts récents ont des contrôles éditeur/source primaire mais aucune réponse Semantic Scholar dans ce passage. La vérification exhaustive des métadonnées et la réconciliation complète demandée restent à achever. |
 | G14 — limites et résultats défavorables | NOT VERIFIED | Le résultat de composabilité défavorable à un avantage pratique et les limites de versionnement sont rapportés; le registre complet des résultats négatifs reste à vérifier. |
 | G15 — exigences de la revue | NOT VERIFIED | Le statut du moratoire AI/ML et les instructions éditoriales actuelles ne sont pas confirmés. |
 
@@ -70,3 +81,36 @@ Le pilote apporte un objet concret à comparer aux travaux antérieurs et expliq
 Le commit `f5f09345bcd66b90bc77af043c67d540543588d3` identifie le snapshot scientifique des campagnes expérimentales. Le commit `c6fb027fba1102768015a5dda1bf322bd6cefc34` intègre le rapprochement Margrave/AXp, et sa CI `46142868690` réussit les vérifications disponibles.
 
 Après synchronisation des sources, PDFs et audits, le paquet auteur contient 1 991 membres, dont 1 986 empreintes couvertes par le manifeste; vérification : zéro erreur CRC et zéro divergence de manifeste. Le SHA-256 courant est enregistré dans `bundle_verification.json`.
+
+
+## Continuation update — 28 November 2026G
+
+The 15 Semantic Scholar publication-year discrepancies are now adjudicated against publisher/proceedings records; zero year discrepancies remain unadjudicated. This does not close G13, which remains NOT VERIFIED pending complete field-by-field verification of all 67 references. The updated author-review package passed manifest and CRC checks (2,035 archive entries; 2,029 manifest entries; zero disagreements). The decision remains NO-GO; see `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28G.md`.
+
+
+## Continuation update — 28 November 2026H
+
+Source-level verification now covers all 67 bibliography entries; the machine check confirms 67 citekey matches, 48 DOI matches, no unadjudicated year discrepancies, and no unreviewed preprints in the submission bibliography. G13 is PASS. The authors' 2026 workflow/rule/XAI architecture was newly surfaced and is explicitly distinguished in the manuscript and cover letter. The novelty gate remains unresolved, so the overall decision is NO-GO. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28H.md`.
+
+
+## Superseding continuation ? 28 November 2026
+
+The current structured gate file (`audit/FINAL_SCIENTIFIC_GATE_STATUS.json`) supersedes older counts in this report. The completed bibliography audit verifies 67/67 cited entries against documented sources, 48/48 DOI fields against the registry, and zero unadjudicated Semantic Scholar year discrepancies. No unreviewed preprint appears in the manuscript bibliography. One unreviewed temporal-trace preprint remains an internal search lead only; it is excluded from manuscript citations and is not treated as validated evidence. Elsevier's general guidance does not establish a universal prohibition, while the target journal's current specific instructions should govern; this project applies the more conservative exclusion.
+
+The manuscript compiles to 28 pages; the response and cover letter compile to 6 and 1 pages. PDF verification found no out-of-page text or undefined references/citations. Overall decision remains **NO-GO**: novelty and several evidence, reviewer-resolution, reproducibility, and journal-scope gates remain unresolved.
+
+
+## Exact remote snapshot check ? 28 November 2026
+
+The designated GitHub branch is confirmed at `042883886709c2bee0d6d558a605ad3f88511e77`; Actions run `46152114901` succeeded on that SHA, and all workflow steps are green. In the archived Python 3.11.9 environment, all 68 unit tests pass. The 486-configuration LIME reproduction and saved deletion-witness checks also pass on that snapshot. These results reproduce the frozen fixtures and implementation; they do not provide independent external validation.
+
+A hash comparison finds the author-review code and remote repository identical for all nine shared source-module files and 41 shared experiment scripts. Differences remain in a test file, three helper scripts, the formal specification, and historical/raw results and visualizations. Therefore the snapshot's full provenance and clean-clone reproducibility remain open (G11/G12 NOT VERIFIED). An earlier audit entry saying the unreviewed temporal-trace preprint was cited described an intermediate draft; the current manuscript and bibliography exclude it.
+
+
+## Regression-coverage correction ? 28 November 2026
+
+The remote revision branch now restores the temporal-position regression check and the four decision-level ALLOW/DENY assertions. The frozen publication manifest was updated to the new test-file hash after the first CI run exposed the stale entry. The corrected commit is `9bee35b4835b8a7079c934b802756ceb21447554`; local verification passes 69 tests and all 71 frozen-file checks. GitHub Actions run `46177171313` passed the complete workflow on that exact commit. Scientific novelty and external-validity gates remain open; this code-quality correction does not change the overall NO-GO decision.
+
+## Sigma pinned replay — 28 November 2026
+
+The revision snapshot at `05ccb4cf91ea8baeb43617a718a71653c2403b49` and CI run `46178672277` were the starting reference. Four Sigma pre-change positive regression samples were hash-checked and replayed with the pinned v0.8.5 EVTX checker under both their old and current rules. All eight runs returned one match with exit code zero. This confirms preservation of the attached positive examples; no old/new decision difference was observed, and the cases do not establish external generalization or differential explanation value. G8 and G9 remain NOT VERIFIED, G14 records the no-difference result, and the overall decision remains NO-GO. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md` and `audit/SIGMA_PINNED_REPLAY_2026-11-28.json`.
