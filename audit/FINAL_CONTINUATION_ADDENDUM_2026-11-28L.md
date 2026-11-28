@@ -15,7 +15,14 @@ The publisher records and full texts were examined. These studies narrow context
 
 The comparison matrix parses as 18 study rows with 11 fields each. Phase 2 remains **NO-GO**: a broader topic search, remaining full-text comparisons, and claim-by-claim mapping to the manuscript's formal results are still required. G1 remains **NOT VERIFIED** and the overall scientific decision remains **NO-GO**.
 
+## Current Computers & Security scope gate
+
+The official Elsevier journal page was rechecked on 2026-11-28. It states that the journal has a moratorium on submissions featuring AI or ML as significant components and that submissions applying AI/ML to system security will not be considered. The manuscript's core explanandum is an explicit policy execution; its sufficiency and minimality guarantees concern event/rule interventions rather than a learned prediction model. The paper also compares SHAP, LIME, and Anchors and is presented as explainable intrusion detection. The public policy does not determine whether those roles make AI/ML a significant component in this submission. The 2026 rejection's statement that the topic fell within scope does not explicitly resolve applicability of the current moratorium.
+
+Accordingly, GAP-02 stays **OPEN / blocking until clarified**. Obtain an editorial determination before calling this journal target eligible. No external message was sent and the manuscript's target framing was not changed.
+
 ## Sources
 
 - Epalle and Dara (2026), publisher full text: https://www.mdpi.com/2076-3417/16/21/10746; DOI https://doi.org/10.3390/app162110746.
 - Heo and Baik (2026), publisher article page: https://koreascience.kr/article/JAKO202627543329699.page; DOI https://doi.org/10.7236/IJASC.2026.15.3.131.
+- Computers & Security official Elsevier page (current moratorium wording): https://shop.elsevier.com/journals/computers-and-security/0167-4048.
