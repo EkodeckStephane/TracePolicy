@@ -10,7 +10,9 @@ If no peer-reviewed version exists, the work is excluded from the manuscript's c
 
 ## Rationale and scope
 
-Preprints are not peer-reviewed articles, and their claims can change or contain errors. Peer review reduces some risks but does not guarantee correctness; published work must also be checked critically. This rule is a manuscript standard for this project, not a universal claim that scientific journals prohibit preprint citations.
+Preprints are not peer-reviewed articles, and their claims can change or contain errors. Peer review reduces some risks but does not guarantee correctness; published work must also be checked critically. Elsevier's general publishing-ethics guidance says citations should generally be peer-reviewed, while its sharing FAQ defines a preprint as an unreviewed author manuscript and permits authors to share one; these sources do not establish a universal prohibition on citing preprints. Journal-specific instructions govern. This rule is a manuscript standard for this project.
+
+Publisher guidance checked: [Elsevier publishing ethics](https://www.elsevier.com/about/policies-and-standards/publishing-ethics) and [Elsevier sharing FAQ](https://www.elsevier.com/about/policies-and-standards/sharing/policy-faq).
 
 ## Verification checklist
 
