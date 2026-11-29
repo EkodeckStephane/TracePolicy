@@ -131,3 +131,13 @@ The designated remote revision branch advanced to `f1df58b95ef017f647a9ded37ce2c
 
 The authors' 2019 DX'19 contribution has been located in full text and compared directly with TracePolicy. It already defines minimal event-subsequence explanations for modeled discrete-event safety violations and develops choice explanations over system branching. This further narrows the candidate novelty boundary: TracePolicy cannot claim minimal event-trace explanation in general. The DX'19 item is classified by institutional records as a workshop contribution, but an archival proceedings record and peer-review procedure were not verified; it remains an internal lead and is absent from the submitted bibliography. The peer-reviewed 2026 journal article remains the safe source for the shared research lineage and acknowledges a substantial extension of earlier work. G1/G5 remain NOT VERIFIED; overall status is NO-GO. See `audit/DIRECT_BASELINE_MAPPING_GOSSLER_DX19_2019.md`.
 
+## Publication-status adjudication — 29 November 2026T
+
+An official Inria activity report classifies the Gössler et al. DX'19 item under “Conferences without Proceedings.” The authors' workshop manuscript therefore has no archival proceedings volume identified in the authoritative institutional list. Whether the workshop used peer review for presentation remains unverified. The submitted bibliography contains only the peer-reviewed 2026 journal article for this lineage, which itself discusses the earlier work. The 2019 text remains in the internal novelty audit and is excluded from submitted citations under the author's publication-quality constraint.
+
+This resolves the source-handling question, not the novelty collision: the older text confirms that temporal event subsequences and choice-based explanation were already studied, while the 2026 journal article represents that line in a citeable peer-reviewed publication. G1/G5 remain NOT VERIFIED and the overall decision remains NO-GO.
+
+- [Inria 2019 activity report](https://radar.inria.fr/report/2019/spades/bibliography.html)
+- [Full internal prior-art mapping](DIRECT_BASELINE_MAPPING_GOSSLER_DX19_2019.md)
+- [2026 peer-reviewed journal article](https://doi.org/10.1016/j.artint.2026.104588)
+

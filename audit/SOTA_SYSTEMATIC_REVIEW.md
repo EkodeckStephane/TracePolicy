@@ -185,3 +185,5 @@ The author-hosted PDF and institutional publication records identify a DX'19 wor
 
 Detailed source-to-claim comparison: `audit/DIRECT_BASELINE_MAPPING_GOSSLER_DX19_2019.md`.
 
+Publication-status check: Inria's 2019 SPADES activity report places the DX'19 item in its “Conferences without Proceedings” section. This confirms the absence of an archival proceedings volume in that official list but does not establish the workshop's presentation-review process. The workshop manuscript remains internal prior-art evidence and excluded from the submitted bibliography. The journal version of record remains the submitted source for this lineage.
+

@@ -41,3 +41,9 @@ The remaining distinction suggested by the texts is the explicit, joint interven
 - [DX'19 call for papers](https://easychair.org/cfp/DX-2019)
 - [Peer-reviewed 2026 journal version](https://doi.org/10.1016/j.artint.2026.104588)
 
+## Publication-status check — authoritative institutional classification
+
+An additional check of Inria's 2019 SPADES activity report places the DX'19 paper under “Conferences without Proceedings” while listing its title and HAL record. This establishes that the item has no proceedings volume in that official publication list; it does not by itself establish whether DX'19 used peer review for workshop presentation. The publication-safe treatment remains to keep the 2019 manuscript out of the submitted bibliography and use the peer-reviewed 2026 journal article, which discusses the earlier subsequence/choice line. The 2019 full text remains useful for internal novelty analysis because the published article itself identifies that lineage.
+
+Source: [Inria SPADES 2019 activity report](https://radar.inria.fr/report/2019/spades/bibliography.html).
+
