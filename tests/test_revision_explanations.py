@@ -1,4 +1,6 @@
 import sys
+import json
+from dataclasses import asdict
 from pathlib import Path
 import itertools
 import pytest
@@ -67,6 +69,35 @@ def test_fixed_set_proof_witnesses_independently(name,tr,policy,horizon):
     for unit,w in proof['witnesses'].items():
         assert all(w[u] for u in core-{unit})
         assert table[tuple(w[u] for u in units)]!=target
+
+def test_reloaded_explanation_binds_context_and_replays_witnesses_independently():
+    name,tr,policy,horizon=next(case for case in controlled_cases() if case[0]=='distractors')
+    explanation=tpe.min_explain_bruteforce(tr,policy,horizon)
+    serialized=json.loads(json.dumps(asdict(explanation),sort_keys=True))
+    restored=tpe.Explanation.from_dict(serialized)
+    assert tpe.verify_explanation_binding(restored,tr,policy,horizon)
+
+    eps,rids,units=tpe.explanation_unit_info(tr,policy,horizon)
+    _,table=independent_table(tr,policy,eps,rids)
+    core={f'e:{i}' for i in restored.event_positions}|{f'r:{rid}' for rid in restored.rule_ids}
+    assert set(restored.witnesses)==core
+    for released,assignment in restored.witnesses.items():
+        assert set(assignment)==set(units)
+        assert assignment[released]==0
+        assert all(assignment[u]==1 for u in core-{released})
+        assert table[tuple(assignment[u] for u in units)]!=restored.target_class
+
+    modified_trace=list(tr)
+    current=modified_trace[-1]
+    modified_trace[-1]=tpe.Event(current.eid,current.ts,'changed',current.resource_class,
+                                 current.subject_class,current.attrs)
+    assert not tpe.verify_explanation_binding(restored,modified_trace,policy,horizon)
+    different_rules=list(policy.rules)
+    rule=different_rules[0]
+    different_rules[0]=tpe.Rule(rule.rid,rule.priority+1,rule.effect,rule.selector,rule.guard)
+    same_version_changed_policy=tpe.PolicyVersion(policy.pid,policy.version,tuple(different_rules))
+    assert not tpe.verify_explanation_binding(restored,tr,same_version_changed_policy,horizon)
+    assert not tpe.verify_explanation_binding(restored,tr,policy,horizon+1)
 
 def update_fixture():
     old=tpe.PolicyVersion('update',1,(tpe.Rule('A',0,tpe.ALLOW,tpe.Selector()),))

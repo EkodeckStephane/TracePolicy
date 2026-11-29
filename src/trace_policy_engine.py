@@ -4,6 +4,8 @@ from typing import Any, Dict, List, Tuple, Optional, Sequence, Set
 from collections import defaultdict
 from itertools import product
 from collections.abc import Mapping
+import hashlib
+import json
 
 ALLOW='ALLOW'; DENY='DENY'
 NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
@@ -65,6 +67,82 @@ def _freeze_value(value):
     if value is None or isinstance(value, (str, bytes, bool, int, float, complex)):
         return value
     raise TypeError(f'unsupported mutable or non-built-in value type: {type(value).__name__}')
+
+
+def _canonical_value(value):
+    """Type-tagged JSON form used only for stable content fingerprints."""
+    if value is None: return {'type': 'none'}
+    if isinstance(value, bool): return {'type': 'bool', 'value': value}
+    if isinstance(value, int): return {'type': 'int', 'value': str(value)}
+    if isinstance(value, float): return {'type': 'float', 'value': value.hex()}
+    if isinstance(value, complex): return {'type': 'complex', 'real': value.real.hex(), 'imag': value.imag.hex()}
+    if isinstance(value, str): return {'type': 'str', 'value': value}
+    if isinstance(value, bytes): return {'type': 'bytes', 'hex': value.hex()}
+    if isinstance(value, Mapping):
+        pairs=[(_canonical_value(k),_canonical_value(v)) for k,v in value.items()]
+        pairs.sort(key=lambda pair: json.dumps(pair[0],sort_keys=True,separators=(',',':')))
+        return {'type': 'mapping', 'items': pairs}
+    if isinstance(value, list): return {'type': 'list', 'items': [_canonical_value(v) for v in value]}
+    if isinstance(value, tuple): return {'type': 'tuple', 'items': [_canonical_value(v) for v in value]}
+    if isinstance(value, (set,frozenset)):
+        items=[_canonical_value(v) for v in value]
+        items.sort(key=lambda item: json.dumps(item,sort_keys=True,separators=(',',':')))
+        return {'type': 'frozenset' if isinstance(value,frozenset) else 'set', 'items': items}
+    raise TypeError(f'unsupported value in canonical fingerprint: {type(value).__name__}')
+
+
+def _guard_content(guard: Guard):
+    return {
+        'comparisons': _canonical_value(guard.comparisons),
+        'state_comparisons': _canonical_value(guard.state_comparisons),
+        'seen_action': _canonical_value(guard.seen_action),
+        'seen_resource': _canonical_value(guard.seen_resource),
+        'seen_horizon': guard.seen_horizon,
+        'count_action': _canonical_value(guard.count_action),
+        'count_resource': _canonical_value(guard.count_resource),
+        'count_horizon': guard.count_horizon,
+        'count_op': _canonical_value(guard.count_op),
+        'count_threshold': _canonical_value(guard.count_threshold),
+        'seq_actions': _canonical_value(guard.seq_actions),
+        'seq_horizon': guard.seq_horizon,
+        'all_of': [_guard_content(child) for child in guard.all_of],
+        'any_of': [_guard_content(child) for child in guard.any_of],
+        'none_of': [_guard_content(child) for child in guard.none_of],
+    }
+
+
+def policy_content_sha256(policy: PolicyVersion) -> str:
+    """Return a canonical SHA-256 fingerprint for the complete policy version."""
+    payload={
+        'pid': policy.pid, 'version': policy.version,
+        'created_at': _canonical_value(policy.created_at),
+        'rules': [{
+            'rid': rule.rid, 'priority': rule.priority, 'effect': rule.effect,
+            'selector': {'action': rule.selector.action,
+                         'resource_class': rule.selector.resource_class,
+                         'subject_class': rule.selector.subject_class},
+            'guard': _guard_content(rule.guard),
+        } for rule in policy.rules],
+    }
+    encoded=json.dumps(payload,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _explanation_context_sha256(trace: Sequence[Event], horizon: int, relevant_only: bool) -> str:
+    payload={
+        'explanation_schema_version': 1,
+        'initial_state_contract': 'empty-state/default-transition',
+        'horizon': int(horizon), 'relevant_only': bool(relevant_only),
+        'trace': [{
+            'eid': event.eid, 'ts': _canonical_value(event.ts),
+            'action': event.action, 'resource_class': event.resource_class,
+            'subject_class': event.subject_class, 'attrs': _canonical_value(event.attrs),
+            'malicious': _canonical_value(event.malicious),
+            'attack_type': _canonical_value(event.attack_type),
+        } for event in trace],
+    }
+    encoded=json.dumps(payload,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')
+    return hashlib.sha256(encoded).hexdigest()
 
 @dataclass(frozen=True)
 class Event:
@@ -435,6 +513,49 @@ class Explanation:
     unit_count: int
     checks: int
     policy_version: int
+    policy_content_sha256: str
+    context_sha256: str
+
+    @classmethod
+    def from_dict(cls, payload: Dict[str, Any]) -> 'Explanation':
+        required={'target_class','event_positions','rule_ids','witnesses','unit_count','checks',
+                  'policy_version','policy_content_sha256','context_sha256'}
+        if set(payload)!=required:
+            raise ValueError('serialized explanation fields do not match the certificate schema')
+        explanation=cls(
+            target_class=str(payload['target_class']),
+            event_positions=tuple(int(i) for i in payload['event_positions']),
+            rule_ids=tuple(str(rid) for rid in payload['rule_ids']),
+            witnesses={str(unit):{str(name):int(bit) for name,bit in assignment.items()}
+                       for unit,assignment in payload['witnesses'].items()},
+            unit_count=int(payload['unit_count']), checks=int(payload['checks']),
+            policy_version=int(payload['policy_version']),
+            policy_content_sha256=str(payload['policy_content_sha256']),
+            context_sha256=str(payload['context_sha256']),
+        )
+        for digest in (explanation.policy_content_sha256, explanation.context_sha256):
+            if len(digest)!=64 or any(ch not in '0123456789abcdef' for ch in digest):
+                raise ValueError('serialized explanation contains an invalid SHA-256 fingerprint')
+        if any(bit not in (0,1) for assignment in explanation.witnesses.values() for bit in assignment.values()):
+            raise ValueError('serialized explanation witness values must be binary')
+        return explanation
+
+
+def verify_explanation_binding(explanation: Explanation, trace: Sequence[Event], policy: PolicyVersion,
+                               horizon: int=4, relevant_only: bool=False) -> bool:
+    """Check a reloaded certificate against the exact trace, domain, and policy content."""
+    if explanation.policy_version != policy.version:
+        return False
+    try:
+        event_positions,rule_ids,_=explanation_unit_info(trace,policy,horizon,relevant_only)
+    except (TypeError,ValueError):
+        return False
+    if not set(explanation.event_positions).issubset(event_positions):
+        return False
+    if not set(explanation.rule_ids).issubset(rule_ids):
+        return False
+    return (explanation.policy_content_sha256==policy_content_sha256(policy)
+            and explanation.context_sha256==_explanation_context_sha256(trace,horizon,relevant_only))
 
 
 def _neutralized_trace(trace: Sequence[Event], keep_event_positions:Set[int]) -> List[Event]:
@@ -517,7 +638,9 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
     ep=tuple(event_positions[i] for i in range(len(event_positions)) if i in core)
     off=len(event_positions)
     rr=tuple(rule_ids[j] for j in range(len(rule_ids)) if off+j in core)
-    return Explanation(y,ep,rr,witnesses,n,checks,policy.version)
+    return Explanation(y,ep,rr,witnesses,n,checks,policy.version,
+                       policy_content_sha256(policy),
+                       _explanation_context_sha256(trace,horizon,relevant_only))
 
 
 def exact_sufficiency_of_selected(trace: Sequence[Event], policy: PolicyVersion, selected_units:Set[str],
