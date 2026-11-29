@@ -67,3 +67,22 @@ The result strengthens the workload-specific observation that the implemented Do
 ## Revised phase decision
 
 **NO-GO for closing the scientific novelty and external-validity gates.** The expanded analysis verifies 239 workload instances and strengthens the empirical evidence against a practical advantage on this specific policy and alert-conditioned corpus. It does not provide a realistic policy-version differential benchmark, a frozen independent holdout, a structural composability theorem for a useful policy class, or evidence that the witness interaction is operationally frequent. The manuscript should therefore avoid claiming a demonstrated empirical advantage for joint explanation on the Docker workload.
+
+
+## Exact pair-composition invariant
+
+Let the finite joint intervention coordinates be partitioned into disjoint event and rule sets, U = U_E ⊎ U_R, and let a deterministic evaluator have factual target class y. An explanation is a set of coordinates fixed to their factual values; it is sufficient if every completion of all other coordinates returns y, and inclusion-minimal if none of its proper subsets is sufficient. The event-only domain fixes all rule coordinates to their factual values; the rule-only domain fixes all event coordinates to their factual values. Both separated domains must use the same coordinates and factual values as the joint domain.
+
+**Proposition.** For any inclusion-minimal event-only explanation A ⊆ U_E and inclusion-minimal rule-only explanation B ⊆ U_R, the union A ∪ B is sufficient in the joint domain if and only if A ∪ B is an inclusion-minimal joint explanation.
+
+**Proof.** The reverse direction follows from the definition of a joint explanation. For the forward direction, assume A ∪ B is jointly sufficient. Because the domain is finite, it contains an inclusion-minimal jointly sufficient subset T ⊆ A ∪ B. Write T_E = T ∩ U_E and T_R = T ∩ U_R. Fixing every rule coordinate to its factual value while retaining T_E is one of the joint completions that retain T, so T_E is event-only sufficient. Since T_E ⊆ A and A is inclusion-minimal event-only, T_E = A. Symmetrically, T_R = B. Hence T = A ∪ B, proving that the union itself is inclusion-minimal jointly. This argument does not require the classifier's target-indicator function to be monotone; it requires only a finite Cartesian intervention domain, a disjoint partition, and consistent factual values and sufficiency semantics.
+
+**Corollary.** Under these assumptions, a sufficient-but-nonminimal union of two exact separated minimal explanations is impossible. The reported `sufficient_but_not_minimal_union_count` is therefore a consistency diagnostic and should equal zero. A positive value signals a mismatch in intervention coordinates, fixed context, target, or the sufficiency/minimality checker and must be investigated before scientific interpretation.
+
+This settles the minimality question for a pair once its union is jointly sufficient. It does not predict from the separated explanation families alone which pairs will be sufficient: the exact condition is that the pair's union belongs to the joint minimal-core family. The controlled counterexample supplies both outcomes (matched pairs succeed; crossed pairs fail), while the retrospective Docker and nine-fixture samples showed every evaluated pair succeeding. This is generic sufficient-reason/AXp-level structure, not a TracePolicy novelty claim; AXps are established as subset-minimal sufficient feature sets ([IJCAI 2025 publication](https://www.ijcai.org/proceedings/2025/0608.pdf)). The result does not establish operational prevalence, analyst utility, or original contribution and does not close G1 or G3.
+
+An exhaustive test checks the proposition for all 32,768 four-coordinate Boolean functions whose factual assignment returns the target, for every pair of separated minimal cores: `tests/test_composability_partition_theorem.py`. The test passed. The implementation-level witness remains independently checked against the full intervention table by `tests/test_joint_union_ablation.py`.
+
+## Revised phase decision
+
+**G4 PASS for the exact finite Cartesian semantics and the stated pair-composition/minimality question.** Broader policy-class structure that predicts which separated pairs compose remains open and belongs to the originality/utility assessment; no novelty or practical-prevalence claim follows from this proposition.
