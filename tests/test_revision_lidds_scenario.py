@@ -33,6 +33,20 @@ def test_recording_entries_isolated_by_manifest_scenario():
         assert len(evaluation.recording_entries(outer, "training", "CVE-2020-23839")) == 1
 
 
+def test_new_scenario_requires_explicit_output_to_protect_historical_results(tmp_path: Path):
+    evaluation = load_module("lidds_evaluation_output_test", "experiments/revision_lidds_evaluation.py")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text('{"scenario":"CVE-2014-0160"}', encoding="utf-8")
+    try:
+        evaluation.resolve_output(manifest, None)
+    except ValueError as exc:
+        assert "Pass --output explicitly" in str(exc)
+    else:
+        raise AssertionError("A non-default scenario must require an explicit output path")
+    chosen = tmp_path / "lidds_second_scenario"
+    assert evaluation.resolve_output(manifest, chosen) == chosen
+
+
 def test_outer_archive_audit_infers_scenario_and_rejects_mismatch(tmp_path: Path, monkeypatch):
     auditor = load_module("lidds_outer_audit_scenario_test", "experiments/revision_lidds_outer_archive_audit.py")
     archive_path = tmp_path / "scenario.zip"

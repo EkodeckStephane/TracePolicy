@@ -548,14 +548,26 @@ def verify(source: Path, manifest_path: Path, out: Path) -> None:
     print(json.dumps(report, indent=2))
 
 
+def resolve_output(manifest_path: Path, output: Path | None) -> Path:
+    """Keep new scenario results from overwriting the historical default run."""
+    if output is not None:
+        return output
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    scenario = manifest.get("scenario")
+    if scenario != DEFAULT_SCENARIO:
+        raise ValueError(f"Pass --output explicitly for scenario {scenario!r}")
+    return OUT_DEFAULT
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("stage", choices=("freeze", "evaluate", "labels", "verify"))
     p.add_argument("--source", type=Path, default=OUTER_DEFAULT)
     p.add_argument("--manifest", type=Path, default=MANIFEST_DEFAULT)
-    p.add_argument("--output", type=Path, default=OUT_DEFAULT)
+    p.add_argument("--output", type=Path, default=None)
     a = p.parse_args()
-    {"freeze": freeze, "evaluate": evaluate, "labels": score_labels, "verify": verify}[a.stage](a.source, a.manifest, a.output)
+    output = resolve_output(a.manifest, a.output)
+    {"freeze": freeze, "evaluate": evaluate, "labels": score_labels, "verify": verify}[a.stage](a.source, a.manifest, output)
 
 
 if __name__ == "__main__":

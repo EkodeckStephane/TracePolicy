@@ -160,3 +160,7 @@ The staged LID-DS evaluator now follows the scenario declared in its integrity m
 ## Remote verification update — 29 November 2026X
 
 The code and test changes are now committed at `d72e3ce6737f81ad972d5b8bbc33f2a29fca5b07`; GitHub Actions run `46250928985` passed the full workflow. This closes the CI check for this snapshot only. No new LID-DS scenario archive was evaluated, so G8 remains NOT VERIFIED; the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29X.md`.
+
+## Output-path safety correction — 29 November 2026Y
+
+The multi-scenario CLI now requires an explicit output directory for any non-default scenario, preventing accidental overwrite of the historical CVE-2020-23839 result directory. The default scenario retains its established output. Three targeted synthetic tests, the full local suite, and all 74 frozen-publication hash checks pass. CI for this final safety correction is pending; no additional LID-DS archive has been evaluated. G8 remains NOT VERIFIED and the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Y.md`.
