@@ -177,3 +177,11 @@ Primary published source: [International Journal of Advanced Smart Convergence 1
 
 **NO-GO for closing Phase 2.** Sixteen full texts are reviewed, two published adjacent studies are screened, and the publisher preview of one direct DES prior work is mapped. The required full-text collision matrix and theorem-level comparison remain incomplete. No claim of originality or journal suitability is made by this increment.
 
+## Full-text prior-art update — Gössler et al. DX'19
+
+The authors' full-text workshop contribution is now directly reviewed. It defines minimal subsequence explanations for a safety-property violation in an automaton-based DES model with a partial-observation log, identifies that such subsequences can preserve events not causally relevant under model branching, and proposes choice-based explanations exposing effective choices and safe alternatives. This is direct prior art for formal event-trace explanation and minimal event subsequences, predating TracePolicy's event-position component. Broad novelty claims about temporal event explanations are therefore unsupported.
+
+The author-hosted PDF and institutional publication records identify a DX'19 workshop contribution (HAL `hal-02369014`); this audit did not verify a proceedings imprint, archival volume, or review statement. Under the project's citation rule, the 2019 item remains an internal prior-art lead and is omitted from the manuscript bibliography pending verification of its publication/review status. The peer-reviewed 2026 journal article is the publication-safe source for this lineage and states that it substantially extends the earlier framework. The candidate difference remains the explicit joint event-position/policy-rule retention intervention; its policy-specific value is unproved.
+
+Detailed source-to-claim comparison: `audit/DIRECT_BASELINE_MAPPING_GOSSLER_DX19_2019.md`.
+

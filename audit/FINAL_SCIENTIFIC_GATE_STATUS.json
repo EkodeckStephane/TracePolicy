@@ -1,290 +1,291 @@
 {
-  "audit_date": "2026-11-29",
-  "repository": {
-    "branch": "revision/cose-2026-review",
-    "commit": "05ccb4cf91ea8baeb43617a718a71653c2403b49",
-    "ci_run": "46178672277",
-    "ci_conclusion": "success",
-    "audit_commit": "8d8f0f29c30c33977a4d51e278f1ed054c747e08",
-    "audit_ci_run": "46187269734",
-    "audit_ci_conclusion": "success",
-    "current_verified_branch": "revision/cose-2026-review",
-    "current_verified_commit": "f1df58b95ef017f647a9ded37ce2c5580fe46365",
-    "current_verified_ci_run": "46244820124",
-    "current_verified_ci_conclusion": "success",
-    "local_worktree_branch": "codex/restore-temporal-position-regression",
-    "local_worktree_commit": "eccbd9e1be63f3385220f4850191355069516dc7",
-    "local_worktree_has_uncommitted_audit_changes": true
-  },
-  "decision": "NO-GO",
-  "unconditional_scientific_go": false,
-  "submission_ready": false,
-  "gates": {
-    "G0": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "../response/Response_to_Reviewer_1.pdf",
-        "../audit/REVIEW_MATRIX.md",
-        "../audit/REVIEWER_RESOLUTION_REPORT.md",
-        "audit/LIME_SENSITIVITY_REPRODUCTION_2026-11-28.md"
-      ],
-      "reason": "R1.3 sensitivity evidence is now reproduced and verified on the nine controlled fixtures. Overall G0 remains open because R1.18 novelty is OPEN and 12 other reviewer items remain partial."
-    },
-    "G1": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/SOTA_SYSTEMATIC_REVIEW.md",
-        "audit/SOTA_COMPARISON_MATRIX.csv",
-        "audit/SEMANTIC_COLLISION_ANALYSIS.md",
-        "audit/DIFFERENTIAL_EXPLANATION_PILOT_2026-11-27.md",
-        "audit/DIRECT_BASELINE_MAPPING_MARGRAVE_AXP_2026-11-28.md",
-        "audit/DIRECT_BASELINE_MAPPING_GOSSLER_DES_2026.md",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28M.md",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29P.md"
-      ],
-      "reason": "An exact proof maps every single-version TracePolicy core to a standard local AXp of the induced Boolean retention classifier. Cooper and Amgoud provide published constraint-aware AXp variants. In addition, the publisher-version full text of Hasel Mehri et al. (peer-reviewed SACMAT 2026 work-in-progress paper) defines sufficient, minimal causes over Boolean policy features and quantifies responsibility and blame. These are direct policy-explanation antecedents; TracePolicy's joint event-position/rule vocabulary remains a representational distinction whose scientific significance and independent diagnostic utility are unestablished. Expanded indexed text from the published Gössler et al. (2026) article confirms formal semantic, soundness/completeness, contrastive, and branching-choice explanation contributions for modeled DES traces. The indexed page does not expose the definitions, proof hypotheses, or full algorithms required to assess whether explicit policy-rule interventions are representable or subsumed. The linked implementation at commit 7153c85 organizes explanations around model transitions and choice levels and exposes no explicit policy-rule deletion coordinate. This implementation finding cannot rule out rule encoding in the model or establish the theoretical boundary. The article remains a close prior-art collision; its exact relation to TracePolicy and any added value remain NOT VERIFIED."
-    },
-    "G2": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/FORMAL_VERIFICATION_REPORT.md",
-        "audit/independent_semantics_modelcheck_2026-11-26.json",
-        "audit/FORMAL_CLAIM_SCOPE_AUDIT_2026-11-28.md"
-      ],
-      "reason": "The elementary finite-set proofs are coherent under the stated retention assumptions, and the finite model checker passes. Full proof-to-code, selector and update-path edge-case auditing remains incomplete; generic AXp correctness does not establish scientific novelty."
-    },
-    "G3": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/COMPOSABILITY_ANALYSIS.md",
-        "results/revision/joint_ablation_expanded_sample_v1/summary.json"
-      ],
-      "reason": "All 335 sampled unions were sufficient; the constructed counterexample does not establish practical frequency or utility."
-    },
-    "G4": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/COMPOSABILITY_ANALYSIS.md",
-        "audit/SEMANTIC_COLLISION_ANALYSIS.md",
-        "audit/DIRECT_BASELINE_MAPPING_MARGRAVE_AXP_2026-11-28.md",
-        "audit/DIRECT_BASELINE_MAPPING_GOSSLER_DES_2026.md",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29P.md"
-      ],
-      "reason": "An exhaustive parameterized family now characterizes pair composition for equal-priority guarded-deny alternatives with a shared current event: only branch-matched pairs compose. The result is adjacent to monotone-DNF/AXp theory; broader policy-class value and novelty remain unestablished."
-    },
-    "G5": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/SOTA_SYSTEMATIC_REVIEW.md",
-        "audit/SOTA_COMPARISON_MATRIX.csv"
-      ],
-      "reason": "Twenty-one relevant sources are mapped internally: eighteen peer-reviewed full texts, one unreviewed public preprint retained only as a search lead, and two journal works assessed through publisher-facing pages/previews. The preprint is excluded from the submission and is not treated as validated evidence. Fair native-versus-adapted-versus-certified comparison and complete source-to-claim collision analysis remain incomplete."
-    },
-    "G6": {
-      "status": "PASS",
-      "evidence": [
-        "experiments/revision_joint_ablation_expanded_sample.py",
-        "experiments/revision_union_ablation.py",
-        "results/revision/joint_ablation_expanded_sample_v1/summary.json",
-        "../manuscript/TracePolicy_COSE.tex"
-      ],
-      "reason": "The four configurations and all sampled separate-core union candidates were evaluated against the complete joint intervention domain and reported in the manuscript."
-    },
-    "G7": {
-      "status": "PASS",
-      "evidence": [
-        "../manuscript/TracePolicy_COSE.tex",
-        "results/revision/scaling_proofmatched/scaling_summary.csv",
-        "src/trace_policy_engine.py"
-      ],
-      "reason": "The exact implementation cap and controlled 5-18-unit, 126-run cost study delimit the claim to the measured scope."
-    },
-    "G8": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/SCIENTIFIC_GAP_REGISTER.csv",
-        "../audit/CONTINUATION_STATE_AND_RISK_PROTOCOL_2026-11-24.md",
-        "audit/WAZUH_ATTACK_DATA_CANDIDATE_SCREEN_2026-11-28.md",
-        "audit/EXTERNAL_POLICY_BENCHMARK_CANDIDATE_SCREEN_2026-11-28.md",
-        "audit/LIDDS_MULTISCENARIO_FOLLOWUP_SCREEN_2026-11-29.md",
-        "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
-      ],
-      "reason": "No untouched independent confirmatory holdout for the claimed scope is established. Four Sigma rule-linked positive regression samples were replayed under pre-change and current rules; all eight runs matched, so they verify preservation of attached positives only. Sample terms remain unverified for redistribution, and these cases do not establish independent generalization. Wazuh/Attack Data screening found no compatible pre-existing trace for the versioned rule changes examined. An official LID-DS 2021 share screen identified two unused scenario archives (CVE-2014-0160, 391.91 MB; CVE-2012-2122, 677.70 MB), selected by file size before outcome inspection. Neither archive is present locally or evaluated. The current LID-DS script hard-codes CVE-2020-23839 paths, so it cannot be reused on them without a verified scenario-parameterized adaptation."
-    },
-    "G9": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/POLICY_VERSION_DIFFERENTIAL_ANALYSIS.md",
-        "audit/DIFFERENTIAL_EXPLANATION_PILOT_2026-11-27.md",
-        "experiments/revision_policy_differential.py",
-        "experiments/verify_policy_differential.py",
-        "results/revision/policy_evolution_differential_v1/paired_explanations.json",
-        "results/revision/policy_evolution_differential_v1/independent_verification.json",
-        "audit/SOTA_SYSTEMATIC_REVIEW.md",
-        "audit/SEMANTIC_COLLISION_ANALYSIS.md",
-        "audit/WAZUH_ATTACK_DATA_CANDIDATE_SCREEN_2026-11-28.md",
-        "audit/EXTERNAL_POLICY_BENCHMARK_CANDIDATE_SCREEN_2026-11-28.md",
-        "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
-      ],
-      "reason": "The pinned Sigma replay produced one match under both rule versions for each of four positive rule-linked samples; no old/new decision change was observed. This is a narrow regression check, not evidence of differential explanation value. Margrave has direct pair-valued change-impact output and AXp theory covers minimal sufficient sets; no fair comparison, independent generalization, or task utility is established."
-    },
-    "G10": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/SCIENTIFIC_GAP_REGISTER.csv",
-        "../audit/distributed_live_execution.md"
-      ],
-      "reason": "Distributed perturbation coverage and analyst utility remain incomplete."
-    },
-    "G11": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "../audit/claim_evidence_matrix.csv",
-        "../audit/final_pdf_verification.json",
-        "audit/SCIENTIFIC_GAP_REGISTER.csv",
-        "audit/CLAIM_VALIDATION_REPORT.md",
-        "audit/SCIENTIFIC_DEPENDENCY_GRAPH.md"
-      ],
-      "reason": "The C01-C13 dependency graph is mapped, but full source-level closure remains incomplete. The current remote branch now restores the temporal-position regression and decision assertions; source modules and the shared experiment scripts match the author-review code. Remaining byte/content differences in helper scripts, formal specification, and result/visualization artifacts require provenance reconciliation, along with complete claim-to-output review."
-    },
-    "G12": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/artifact_manifest.json",
-        "TracePolicy_COSE_author_review_2026-11-28.zip",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28G.md"
-      ],
-      "reason": "The refreshed author-review ZIP integrity passes (2,051 entries; 2,045 manifest-covered members; zero CRC or manifest disagreements). Commit 05ccb4cf91ea8baeb43617a718a71653c2403b49 is on the remote branch and CI run 46178672277 completed successfully. The packaged code tree still differs from the remote snapshot in supporting artifacts, and clean-clone reproduction with locked transitive environments remains open."
-    },
-    "G13": {
-      "status": "PASS",
-      "evidence": [
-        "audit/semantic_scholar_reference_audit.json",
-        "audit/REFERENCE_REGISTRY_INTEGRITY_2026-11-28.json",
-        "audit/check_reference_registry_integrity.py",
-        "manuscript/references.bib"
-      ],
-      "reason": "All 67 cited entries have a recorded source verification. The registry integrity audit confirms a one-to-one match of 67 BibTeX keys and 48/48 DOI fields, no references without verified source evidence, no unadjudicated Semantic Scholar year discrepancies, and no unreviewed-preprint markers in the submission bibliography. Four Semantic Scholar mismatches (Aho, Alibi documentation, Cooper and Amgoud, Ignatiev) are explicitly resolved by authoritative source checks; the ACM landing page for Sekar returned 403, so its publisher DOI was cross-checked against the conference paper and independent proceedings citations."
-    },
-    "G14": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/COMPOSABILITY_ANALYSIS.md",
-        "audit/POLICY_VERSION_DIFFERENTIAL_ANALYSIS.md",
-        "../audit/FINAL_CONTINUATION_ADDENDUM_2026-11-27.md",
-        "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
-        "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
-      ],
-      "reason": "The restricted-family composability result, the absence of advantage in the Docker union sample, and the Sigma replay with no old/new decision changes are recorded. A complete negative-results register still requires audit."
-    },
-    "G15": {
-      "status": "NOT VERIFIED",
-      "evidence": [
-        "audit/JOURNAL_SCOPE_GATE_2026-11-27.md",
-        "audit/SCIENTIFIC_GAP_REGISTER.csv",
-        "audit/JOURNAL_MORATORIUM_ASSESSMENT_2026-11-28.md"
-      ],
-      "reason": "Elsevier's current moratorium covers submissions featuring AI/ML as significant components. TracePolicy's decision oracle is a deterministic explicit policy, but the manuscript's KernelSHAP/LIME comparisons are substantive; the public wording and prior editor letter do not settle eligibility for a new submission. Written editorial clarification is required."
-    }
-  },
-  "blocking_gates": [
-    "G0",
-    "G1",
-    "G2",
-    "G3",
-    "G4",
-    "G5",
-    "G8",
-    "G9",
-    "G10",
-    "G11",
-    "G12",
-    "G13",
-    "G14",
-    "G15"
-  ],
-  "report": "audit/FINAL_Q1_GO_NO_GO_REPORT.md",
-  "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Q.md",
-  "latest_increment": {
-    "date": "2026-11-29",
-    "scope": "Published DES article and author companion implementation review; theorem comparison remains open",
-    "decision": "NO-GO",
-    "phase_2": "IN PROGRESS",
-    "manuscript_pdf_pages": 28,
-    "response_pdf_pages": 6,
-    "cover_letter_pdf_pages": 1,
-    "reference_count": 67,
-    "doi_fields": 48,
-    "semantic_scholar_records": 67,
-    "new_source_refs_api_pending": [],
-    "recent_semantic_scholar_queries": 10,
-    "recent_semantic_scholar_successful_doi_matches": 7,
-    "recent_semantic_scholar_429_after_three_attempts_primary_fallback": 3,
-    "bibtex_registry_key_matches": 67,
-    "bibtex_registry_doi_matches": 48,
-    "remaining_s2_publication_year_or_record_discrepancies": 0,
-    "preprints_in_submission_bibliography": 0,
-    "pdf_verification": "PASS",
-    "verification": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28N.md",
-    "s2_year_discrepancies_adjudicated": 15,
-    "s2_year_discrepancies_remaining_unadjudicated": 0,
-    "reference_gate": "PASS",
-    "package_members": 2051,
-    "package_manifest_members_verified": 2045,
-    "package_crc_errors": 0,
-    "package_manifest_disagreements": 0,
-    "package_sha256": "see sibling bundle_info.json; package hash is recorded outside the archive to avoid a recursive manifest dependency",
-    "source_verified_references": 67,
-    "unadjudicated_s2_publication_year_discrepancies": 0,
-    "unreviewed_preprints_in_submission_bibliography": 0,
-    "prior_authors_2026_architecture_reviewed": true,
-    "novelty_gate": "NOT VERIFIED",
-    "verified_remote_branch": "revision/cose-2026-review",
-    "verified_remote_commit": "05ccb4cf91ea8baeb43617a718a71653c2403b49",
-    "verified_remote_ci_run": 46178672277,
-    "verified_remote_ci_conclusion": "success",
-    "local_python": "3.11.9",
-    "local_pytest": "69 passed",
-    "local_lime_configurations_reproduced": 486,
-    "common_src_files_matching_remote": 9,
-    "common_experiment_scripts_matching_remote": 41,
-    "cross_tree_common_file_hash_differences": 153,
-    "overall_decision": "NO-GO",
-    "composability_family": {
-      "branches": [
-        2,
-        3,
-        4,
-        5
-      ],
-      "joint_assignments_checked": 2720,
-      "separated_core_pairings_checked": 54,
-      "matched_pairings_sufficient": 14,
-      "crossed_pairings_insufficient": 40,
-      "script": "code/revision_composability_family.py",
-      "result_sha256": "75b6b6f438eee34eea5dbc7bc5a2dc2874678a5847f1f1a851cd7f22f3b85b60",
-      "assessment": "restricted constructed family; no operational prevalence or novelty claim"
-    },
-    "latest_remote_commit": "4f6a6c1dde7c99aa347d4207b53e8133dd9cc890",
-    "latest_remote_ci": "46243882109 success",
-    "response_pdf_sha256": "f1ce8701423ca9bcbef687d8e99c2af2efa364e5d309b990ebc9dd920c78814f",
-    "frozen_protocol_manifest": "74 entries verified; zero mismatches",
-    "regression_test_restored": true,
-    "initial_ci_failure_reason": "manifest hash stale after the newly restored regression test; corrected in commit 9bee35b",
-    "current_remote_commit": "4f6a6c1dde7c99aa347d4207b53e8133dd9cc890",
-    "current_remote_ci_run": 46243882109,
-    "current_remote_ci_conclusion": "success",
-    "additional_lidds_scenarios_identified": 2,
-    "additional_lidds_scenarios_acquired": 0,
-    "scenario_parameterized_evaluator_verified": false,
-    "preprints_cited_in_submission": 0,
-    "preprint_policy": "No unpublished preprints in submitted material; internal novelty leads remain tracked and can keep originality gate open",
-    "verification": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Q.md"
-  }
+    "audit_date":  "2026-11-29",
+    "repository":  {
+                       "branch":  "revision/cose-2026-review",
+                       "commit":  "05ccb4cf91ea8baeb43617a718a71653c2403b49",
+                       "ci_run":  "46178672277",
+                       "ci_conclusion":  "success",
+                       "audit_commit":  "8d8f0f29c30c33977a4d51e278f1ed054c747e08",
+                       "audit_ci_run":  "46187269734",
+                       "audit_ci_conclusion":  "success",
+                       "current_verified_branch":  "revision/cose-2026-review",
+                       "current_verified_commit":  "890f2a0026dfc52893525603aa781057d4caa435",
+                       "current_verified_ci_run":  "46245170832",
+                       "current_verified_ci_conclusion":  "success",
+                       "local_worktree_branch":  "codex/restore-temporal-position-regression",
+                       "local_worktree_commit":  "eccbd9e1be63f3385220f4850191355069516dc7",
+                       "local_worktree_has_uncommitted_audit_changes":  true
+                   },
+    "decision":  "NO-GO",
+    "unconditional_scientific_go":  false,
+    "submission_ready":  false,
+    "gates":  {
+                  "G0":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "../response/Response_to_Reviewer_1.pdf",
+                                              "../audit/REVIEW_MATRIX.md",
+                                              "../audit/REVIEWER_RESOLUTION_REPORT.md",
+                                              "audit/LIME_SENSITIVITY_REPRODUCTION_2026-11-28.md"
+                                          ],
+                             "reason":  "R1.3 sensitivity evidence is now reproduced and verified on the nine controlled fixtures. Overall G0 remains open because R1.18 novelty is OPEN and 12 other reviewer items remain partial."
+                         },
+                  "G1":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "audit/SOTA_SYSTEMATIC_REVIEW.md",
+                                              "audit/SOTA_COMPARISON_MATRIX.csv",
+                                              "audit/SEMANTIC_COLLISION_ANALYSIS.md",
+                                              "audit/DIFFERENTIAL_EXPLANATION_PILOT_2026-11-27.md",
+                                              "audit/DIRECT_BASELINE_MAPPING_MARGRAVE_AXP_2026-11-28.md",
+                                              "audit/DIRECT_BASELINE_MAPPING_GOSSLER_DES_2026.md",
+                                              "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28M.md",
+                                              "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29P.md"
+                                          ],
+                             "reason":  "An exact proof maps every single-version TracePolicy core to a standard local AXp of the induced Boolean retention classifier. Cooper and Amgoud provide published constraint-aware AXp variants. In addition, the publisher-version full text of Hasel Mehri et al. (peer-reviewed SACMAT 2026 work-in-progress paper) defines sufficient, minimal causes over Boolean policy features and quantifies responsibility and blame. These are direct policy-explanation antecedents; TracePolicy\u0027s joint event-position/rule vocabulary remains a representational distinction whose scientific significance and independent diagnostic utility are unestablished. Expanded indexed text from the published GÃ¶ssler et al. (2026) article confirms formal semantic, soundness/completeness, contrastive, and branching-choice explanation contributions for modeled DES traces. The indexed page does not expose the definitions, proof hypotheses, or full algorithms required to assess whether explicit policy-rule interventions are representable or subsumed. The linked implementation at commit 7153c85 organizes explanations around model transitions and choice levels and exposes no explicit policy-rule deletion coordinate. This implementation finding cannot rule out rule encoding in the model or establish the theoretical boundary. The article remains a close prior-art collision; its exact relation to TracePolicy and any added value remain NOT VERIFIED. The full author-hosted DX\u002719 text is now mapped: it already studies minimal subsequence and choice explanations for modeled DES violations. Its workshop publication/review status was not independently verified, so it remains an internal prior-art lead and is excluded from the submitted bibliography. The peer-reviewed 2026 journal article is the publication-safe lineage source; exact policy-rule distinction and added value remain unestablished."
+                         },
+                  "G2":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "audit/FORMAL_VERIFICATION_REPORT.md",
+                                              "audit/independent_semantics_modelcheck_2026-11-26.json",
+                                              "audit/FORMAL_CLAIM_SCOPE_AUDIT_2026-11-28.md"
+                                          ],
+                             "reason":  "The elementary finite-set proofs are coherent under the stated retention assumptions, and the finite model checker passes. Full proof-to-code, selector and update-path edge-case auditing remains incomplete; generic AXp correctness does not establish scientific novelty."
+                         },
+                  "G3":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "audit/COMPOSABILITY_ANALYSIS.md",
+                                              "results/revision/joint_ablation_expanded_sample_v1/summary.json"
+                                          ],
+                             "reason":  "All 335 sampled unions were sufficient; the constructed counterexample does not establish practical frequency or utility."
+                         },
+                  "G4":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "audit/COMPOSABILITY_ANALYSIS.md",
+                                              "audit/SEMANTIC_COLLISION_ANALYSIS.md",
+                                              "audit/DIRECT_BASELINE_MAPPING_MARGRAVE_AXP_2026-11-28.md",
+                                              "audit/DIRECT_BASELINE_MAPPING_GOSSLER_DES_2026.md",
+                                              "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29P.md"
+                                          ],
+                             "reason":  "An exhaustive parameterized family now characterizes pair composition for equal-priority guarded-deny alternatives with a shared current event: only branch-matched pairs compose. The result is adjacent to monotone-DNF/AXp theory; broader policy-class value and novelty remain unestablished."
+                         },
+                  "G5":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "audit/SOTA_SYSTEMATIC_REVIEW.md",
+                                              "audit/SOTA_COMPARISON_MATRIX.csv"
+                                          ],
+                             "reason":  "Twenty-one relevant sources are mapped internally: eighteen peer-reviewed full texts, one unreviewed public preprint retained only as a search lead, and two journal works assessed through publisher-facing pages/previews. The preprint is excluded from the submission and is not treated as validated evidence. Fair native-versus-adapted-versus-certified comparison and complete source-to-claim collision analysis remain incomplete. A direct DX\u002719 author-text comparison was added as an internal lead; archival proceedings and peer-review status remain unverified, so it is not treated as validated submitted evidence."
+                         },
+                  "G6":  {
+                             "status":  "PASS",
+                             "evidence":  [
+                                              "experiments/revision_joint_ablation_expanded_sample.py",
+                                              "experiments/revision_union_ablation.py",
+                                              "results/revision/joint_ablation_expanded_sample_v1/summary.json",
+                                              "../manuscript/TracePolicy_COSE.tex"
+                                          ],
+                             "reason":  "The four configurations and all sampled separate-core union candidates were evaluated against the complete joint intervention domain and reported in the manuscript."
+                         },
+                  "G7":  {
+                             "status":  "PASS",
+                             "evidence":  [
+                                              "../manuscript/TracePolicy_COSE.tex",
+                                              "results/revision/scaling_proofmatched/scaling_summary.csv",
+                                              "src/trace_policy_engine.py"
+                                          ],
+                             "reason":  "The exact implementation cap and controlled 5-18-unit, 126-run cost study delimit the claim to the measured scope."
+                         },
+                  "G8":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "audit/SCIENTIFIC_GAP_REGISTER.csv",
+                                              "../audit/CONTINUATION_STATE_AND_RISK_PROTOCOL_2026-11-24.md",
+                                              "audit/WAZUH_ATTACK_DATA_CANDIDATE_SCREEN_2026-11-28.md",
+                                              "audit/EXTERNAL_POLICY_BENCHMARK_CANDIDATE_SCREEN_2026-11-28.md",
+                                              "audit/LIDDS_MULTISCENARIO_FOLLOWUP_SCREEN_2026-11-29.md",
+                                              "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
+                                              "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
+                                              "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
+                                          ],
+                             "reason":  "No untouched independent confirmatory holdout for the claimed scope is established. Four Sigma rule-linked positive regression samples were replayed under pre-change and current rules; all eight runs matched, so they verify preservation of attached positives only. Sample terms remain unverified for redistribution, and these cases do not establish independent generalization. Wazuh/Attack Data screening found no compatible pre-existing trace for the versioned rule changes examined. An official LID-DS 2021 share screen identified two unused scenario archives (CVE-2014-0160, 391.91 MB; CVE-2012-2122, 677.70 MB), selected by file size before outcome inspection. Neither archive is present locally or evaluated. The current LID-DS script hard-codes CVE-2020-23839 paths, so it cannot be reused on them without a verified scenario-parameterized adaptation."
+                         },
+                  "G9":  {
+                             "status":  "NOT VERIFIED",
+                             "evidence":  [
+                                              "audit/POLICY_VERSION_DIFFERENTIAL_ANALYSIS.md",
+                                              "audit/DIFFERENTIAL_EXPLANATION_PILOT_2026-11-27.md",
+                                              "experiments/revision_policy_differential.py",
+                                              "experiments/verify_policy_differential.py",
+                                              "results/revision/policy_evolution_differential_v1/paired_explanations.json",
+                                              "results/revision/policy_evolution_differential_v1/independent_verification.json",
+                                              "audit/SOTA_SYSTEMATIC_REVIEW.md",
+                                              "audit/SEMANTIC_COLLISION_ANALYSIS.md",
+                                              "audit/WAZUH_ATTACK_DATA_CANDIDATE_SCREEN_2026-11-28.md",
+                                              "audit/EXTERNAL_POLICY_BENCHMARK_CANDIDATE_SCREEN_2026-11-28.md",
+                                              "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
+                                              "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
+                                              "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
+                                          ],
+                             "reason":  "The pinned Sigma replay produced one match under both rule versions for each of four positive rule-linked samples; no old/new decision change was observed. This is a narrow regression check, not evidence of differential explanation value. Margrave has direct pair-valued change-impact output and AXp theory covers minimal sufficient sets; no fair comparison, independent generalization, or task utility is established."
+                         },
+                  "G10":  {
+                              "status":  "NOT VERIFIED",
+                              "evidence":  [
+                                               "audit/SCIENTIFIC_GAP_REGISTER.csv",
+                                               "../audit/distributed_live_execution.md"
+                                           ],
+                              "reason":  "Distributed perturbation coverage and analyst utility remain incomplete."
+                          },
+                  "G11":  {
+                              "status":  "NOT VERIFIED",
+                              "evidence":  [
+                                               "../audit/claim_evidence_matrix.csv",
+                                               "../audit/final_pdf_verification.json",
+                                               "audit/SCIENTIFIC_GAP_REGISTER.csv",
+                                               "audit/CLAIM_VALIDATION_REPORT.md",
+                                               "audit/SCIENTIFIC_DEPENDENCY_GRAPH.md"
+                                           ],
+                              "reason":  "The C01-C13 dependency graph is mapped, but full source-level closure remains incomplete. The current remote branch now restores the temporal-position regression and decision assertions; source modules and the shared experiment scripts match the author-review code. Remaining byte/content differences in helper scripts, formal specification, and result/visualization artifacts require provenance reconciliation, along with complete claim-to-output review."
+                          },
+                  "G12":  {
+                              "status":  "NOT VERIFIED",
+                              "evidence":  [
+                                               "audit/artifact_manifest.json",
+                                               "TracePolicy_COSE_author_review_2026-11-28.zip",
+                                               "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28G.md"
+                                           ],
+                              "reason":  "The refreshed author-review ZIP integrity passes (2,051 entries; 2,045 manifest-covered members; zero CRC or manifest disagreements). Commit 05ccb4cf91ea8baeb43617a718a71653c2403b49 is on the remote branch and CI run 46178672277 completed successfully. The packaged code tree still differs from the remote snapshot in supporting artifacts, and clean-clone reproduction with locked transitive environments remains open."
+                          },
+                  "G13":  {
+                              "status":  "PASS",
+                              "evidence":  [
+                                               "audit/semantic_scholar_reference_audit.json",
+                                               "audit/REFERENCE_REGISTRY_INTEGRITY_2026-11-28.json",
+                                               "audit/check_reference_registry_integrity.py",
+                                               "manuscript/references.bib"
+                                           ],
+                              "reason":  "All 67 cited entries have a recorded source verification. The registry integrity audit confirms a one-to-one match of 67 BibTeX keys and 48/48 DOI fields, no references without verified source evidence, no unadjudicated Semantic Scholar year discrepancies, and no unreviewed-preprint markers in the submission bibliography. Four Semantic Scholar mismatches (Aho, Alibi documentation, Cooper and Amgoud, Ignatiev) are explicitly resolved by authoritative source checks; the ACM landing page for Sekar returned 403, so its publisher DOI was cross-checked against the conference paper and independent proceedings citations."
+                          },
+                  "G14":  {
+                              "status":  "NOT VERIFIED",
+                              "evidence":  [
+                                               "audit/COMPOSABILITY_ANALYSIS.md",
+                                               "audit/POLICY_VERSION_DIFFERENTIAL_ANALYSIS.md",
+                                               "../audit/FINAL_CONTINUATION_ADDENDUM_2026-11-27.md",
+                                               "audit/SIGMA_PINNED_REPLAY_2026-11-28.json",
+                                               "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28J.md",
+                                               "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-28K.md"
+                                           ],
+                              "reason":  "The restricted-family composability result, the absence of advantage in the Docker union sample, and the Sigma replay with no old/new decision changes are recorded. A complete negative-results register still requires audit."
+                          },
+                  "G15":  {
+                              "status":  "NOT VERIFIED",
+                              "evidence":  [
+                                               "audit/JOURNAL_SCOPE_GATE_2026-11-27.md",
+                                               "audit/SCIENTIFIC_GAP_REGISTER.csv",
+                                               "audit/JOURNAL_MORATORIUM_ASSESSMENT_2026-11-28.md"
+                                           ],
+                              "reason":  "Elsevier\u0027s current moratorium covers submissions featuring AI/ML as significant components. TracePolicy\u0027s decision oracle is a deterministic explicit policy, but the manuscript\u0027s KernelSHAP/LIME comparisons are substantive; the public wording and prior editor letter do not settle eligibility for a new submission. Written editorial clarification is required."
+                          }
+              },
+    "blocking_gates":  [
+                           "G0",
+                           "G1",
+                           "G2",
+                           "G3",
+                           "G4",
+                           "G5",
+                           "G8",
+                           "G9",
+                           "G10",
+                           "G11",
+                           "G12",
+                           "G13",
+                           "G14",
+                           "G15"
+                       ],
+    "report":  "audit/FINAL_Q1_GO_NO_GO_REPORT.md",
+    "latest_addendum":  "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Q.md",
+    "latest_increment":  {
+                             "date":  "2026-11-29",
+                             "scope":  "Published DES article and author companion implementation review; theorem comparison remains open",
+                             "decision":  "NO-GO",
+                             "phase_2":  "IN PROGRESS",
+                             "manuscript_pdf_pages":  28,
+                             "response_pdf_pages":  6,
+                             "cover_letter_pdf_pages":  1,
+                             "reference_count":  67,
+                             "doi_fields":  48,
+                             "semantic_scholar_records":  67,
+                             "new_source_refs_api_pending":  [
+
+                                                             ],
+                             "recent_semantic_scholar_queries":  10,
+                             "recent_semantic_scholar_successful_doi_matches":  7,
+                             "recent_semantic_scholar_429_after_three_attempts_primary_fallback":  3,
+                             "bibtex_registry_key_matches":  67,
+                             "bibtex_registry_doi_matches":  48,
+                             "remaining_s2_publication_year_or_record_discrepancies":  0,
+                             "preprints_in_submission_bibliography":  0,
+                             "pdf_verification":  "PASS",
+                             "verification":  "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Q.md",
+                             "s2_year_discrepancies_adjudicated":  15,
+                             "s2_year_discrepancies_remaining_unadjudicated":  0,
+                             "reference_gate":  "PASS",
+                             "package_members":  2051,
+                             "package_manifest_members_verified":  2045,
+                             "package_crc_errors":  0,
+                             "package_manifest_disagreements":  0,
+                             "package_sha256":  "see sibling bundle_info.json; package hash is recorded outside the archive to avoid a recursive manifest dependency",
+                             "source_verified_references":  67,
+                             "unadjudicated_s2_publication_year_discrepancies":  0,
+                             "unreviewed_preprints_in_submission_bibliography":  0,
+                             "prior_authors_2026_architecture_reviewed":  true,
+                             "novelty_gate":  "NOT VERIFIED",
+                             "verified_remote_branch":  "revision/cose-2026-review",
+                             "verified_remote_commit":  "05ccb4cf91ea8baeb43617a718a71653c2403b49",
+                             "verified_remote_ci_run":  46178672277,
+                             "verified_remote_ci_conclusion":  "success",
+                             "local_python":  "3.11.9",
+                             "local_pytest":  "69 passed",
+                             "local_lime_configurations_reproduced":  486,
+                             "common_src_files_matching_remote":  9,
+                             "common_experiment_scripts_matching_remote":  41,
+                             "cross_tree_common_file_hash_differences":  153,
+                             "overall_decision":  "NO-GO",
+                             "composability_family":  {
+                                                          "branches":  [
+                                                                           2,
+                                                                           3,
+                                                                           4,
+                                                                           5
+                                                                       ],
+                                                          "joint_assignments_checked":  2720,
+                                                          "separated_core_pairings_checked":  54,
+                                                          "matched_pairings_sufficient":  14,
+                                                          "crossed_pairings_insufficient":  40,
+                                                          "script":  "code/revision_composability_family.py",
+                                                          "result_sha256":  "75b6b6f438eee34eea5dbc7bc5a2dc2874678a5847f1f1a851cd7f22f3b85b60",
+                                                          "assessment":  "restricted constructed family; no operational prevalence or novelty claim"
+                                                      },
+                             "latest_remote_commit":  "4f6a6c1dde7c99aa347d4207b53e8133dd9cc890",
+                             "latest_remote_ci":  "46243882109 success",
+                             "response_pdf_sha256":  "f1ce8701423ca9bcbef687d8e99c2af2efa364e5d309b990ebc9dd920c78814f",
+                             "frozen_protocol_manifest":  "74 entries verified; zero mismatches",
+                             "regression_test_restored":  true,
+                             "initial_ci_failure_reason":  "manifest hash stale after the newly restored regression test; corrected in commit 9bee35b",
+                             "current_remote_commit":  "4f6a6c1dde7c99aa347d4207b53e8133dd9cc890",
+                             "current_remote_ci_run":  46243882109,
+                             "current_remote_ci_conclusion":  "success",
+                             "additional_lidds_scenarios_identified":  2,
+                             "additional_lidds_scenarios_acquired":  0,
+                             "scenario_parameterized_evaluator_verified":  false,
+                             "preprints_cited_in_submission":  0,
+                             "preprint_policy":  "No unpublished preprints in submitted material; internal novelty leads remain tracked and can keep originality gate open"
+                         }
 }
 
