@@ -168,3 +168,8 @@ The multi-scenario CLI now requires an explicit output directory for any non-def
 ## Output-path safeguard CI result — 29 November 2026Z
 
 The correction is committed at `581a0e11d1da12939debfef8cab8cbb8f93adc43`; CI run `46251864090` passed the complete workflow. The implementation is now snapshot-verified. Its evidence remains fixture-based until a second LID-DS scenario archive is evaluated. G8 remains NOT VERIFIED and the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Z.md`.
+
+
+## Update: 2026-11-29AA–AB — LID-DS acquisition status
+
+A size discrepancy was found between the prior screen of two individual LID-DS 2021 Proton-share objects and a third-party scenario page that does not identify its dataset edition. The official 2021 archive identity therefore remains subject to byte-level confirmation. The official Proton Drive SDK was installed only in a temporary directory; its Node 25/tsx probe failed before authentication because the crypto dependency exposes `openpgp/lightweight` only for browser builds. No archive was acquired or evaluated. G8 remains **NOT VERIFIED** and the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AA.md` and `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AB.md`.
