@@ -30,7 +30,7 @@ Formal attribution here is an exact adaptation of the membership-frequency defin
 
 ## Scope
 
-Implemented explanations replay a complete supplied prefix from an empty initial state with the default transition. Policy contents must remain immutable, including caller-owned nested values; frozen dataclasses do not implement deep freezing. The exact backend supports up to 18 event/rule units.
+Implemented explanations replay a complete supplied prefix from an empty initial state with the default transition. Events, states, and policies take defensive snapshots of the supported built-in scalar and container values; unsupported mutable values and caller-defined value types are rejected. This keeps replay inputs stable after construction. The exact backend supports up to 18 event/rule units.
 
 Indexed incremental decisions require sufficient retained history. Historical explanations additionally require complete-prefix archival/replay. Temporal guards scan retained windows; shared cached temporal summaries are not implemented. Explanation targets are detector decisions under declared interventions, not physical attack causality or analyst usefulness.
 

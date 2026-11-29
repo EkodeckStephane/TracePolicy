@@ -153,6 +153,9 @@ where $h$ is a finite horizon, $a$ denotes an action pattern, $q$ a resource pat
 Every guard in the declared supported input language evaluates deterministically and terminates on a well-formed finite prefix and state. The current implementation provides concrete Python comparisons and bounded temporal scans; this assumption does not imply the existence of an SMT encoding. Temporal horizons are finite.
 \end{assumption}
 
+\paragraph{Immutable executable inputs.}
+The executable model takes defensive snapshots of event attributes, state values, policy rules, nested guard operands, and guard subexpressions when these objects are constructed. Supported values are built-in immutable scalars and recursively composed built-in containers. Unsupported mutable built-ins and caller-defined value objects are rejected at construction; dataset adapters encode their values into the supported domain before evaluation. This input contract makes each policy version and replay instance stable after construction, as required by the formal background.
+
 \subsection{Rules, selectors, and priorities}
 
 A rule is

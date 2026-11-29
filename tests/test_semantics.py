@@ -117,3 +117,55 @@ def test_policy_defect_diagnosis():
     red=mutate_redundancy(base,'A',2)
     out=bounded_structural_diagnosis(red,domain)
     assert any(x.startswith('M_REDUNDANT_') for x in out['redundant'])
+
+
+def test_nested_policy_event_and_state_values_are_immutable_snapshots():
+    allowed=['sensitive']
+    guard=Guard(comparisons=(('tag','in',allowed),))
+    rules=[Rule('D',10,DENY,Selector('read','secret','user'),guard)]
+    policy=PolicyVersion('p',1,rules)
+    event_attrs={'tag':'sensitive','nested':{'values':['a','b']}}
+    event=Event('e',1.0,'read','secret','user',event_attrs)
+    state_values={'labels':['trusted']}
+    state=SystemState(state_values)
+
+    before=reference_eval([event],policy,state=state).alert_class
+    allowed.clear()
+    rules.clear()
+    event_attrs['tag']='ordinary'
+    event_attrs['nested']['values'].clear()
+    state_values['labels'].clear()
+    assert reference_eval([event],policy,state=state).alert_class==before==VIOLATION
+
+    for mutation in (
+        lambda: event.attrs.__setitem__('tag','ordinary'),
+        lambda: guard.comparisons[0][2].append('ordinary'),
+        lambda: event.attrs['nested']['values'].append('c'),
+        lambda: state.values.__setitem__('labels',[]),
+        lambda: state.values['labels'].append('untrusted'),
+    ):
+        try:
+            mutation()
+            assert False, 'nested frozen value accepted mutation'
+        except TypeError:
+            pass
+
+    assert len(policy.rules)==1
+    assert policy.rules[0].guard.comparisons[0][2]==['sensitive']
+    sequence=['read']
+    sequence_guard=Guard(seq_actions=sequence)
+    sequence.append('write')
+    assert sequence_guard.seq_actions==('read',)
+
+    for build in (
+        lambda: Guard(comparisons=(('tag','==',bytearray(b'sensitive')),)),
+        lambda: Selector(action=['read']),
+        lambda: Event('bad',4.0,'read','secret','user',attrs={'custom':object()}),
+        lambda: Guard(seen_action=object()),
+        lambda: Event('bad',4.0,object(),'secret','user'),
+    ):
+        try:
+            build()
+            assert False, 'unsupported mutable input accepted'
+        except TypeError:
+            pass

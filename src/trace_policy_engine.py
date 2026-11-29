@@ -3,9 +3,68 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Tuple, Optional, Sequence, Set
 from collections import defaultdict
 from itertools import product
+from collections.abc import Mapping
 
 ALLOW='ALLOW'; DENY='DENY'
 NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
+
+
+class _FrozenList(list):
+    """List-compatible defensive snapshot whose contents cannot be mutated."""
+    def _immutable(self, *args, **kwargs):
+        raise TypeError('frozen policy/event/state values are immutable')
+    __setitem__ = __delitem__ = append = clear = extend = insert = pop = remove = reverse = sort = _immutable
+    __iadd__ = __imul__ = _immutable
+    def __deepcopy__(self, memo):
+        import copy
+        return [copy.deepcopy(value, memo) for value in self]
+
+
+class _FrozenDict(dict):
+    """Dict-compatible defensive snapshot whose contents cannot be mutated."""
+    def _immutable(self, *args, **kwargs):
+        raise TypeError('frozen policy/event/state values are immutable')
+    __setitem__ = __delitem__ = clear = pop = popitem = setdefault = update = _immutable
+    __ior__ = _immutable
+    def __deepcopy__(self, memo):
+        import copy
+        return {copy.deepcopy(key, memo): copy.deepcopy(value, memo) for key, value in self.items()}
+
+
+class _FrozenSet(set):
+    """Set-compatible defensive snapshot whose contents cannot be mutated."""
+    def _immutable(self, *args, **kwargs):
+        raise TypeError('frozen policy/event/state values are immutable')
+    add = clear = difference_update = discard = intersection_update = pop = remove = symmetric_difference_update = update = _immutable
+    __ior__ = __iand__ = __ixor__ = __isub__ = _immutable
+    def __deepcopy__(self, memo):
+        import copy
+        return {copy.deepcopy(value, memo) for value in self}
+
+
+def _freeze_value(value):
+    """Copy supported built-in values and containers into immutable snapshots."""
+    if isinstance(value, _FrozenDict | _FrozenList | _FrozenSet):
+        return value
+    if isinstance(value, Mapping):
+        frozen = _FrozenDict()
+        dict.update(frozen, (( _freeze_value(k), _freeze_value(v)) for k, v in value.items()))
+        return frozen
+    if isinstance(value, list):
+        frozen = _FrozenList()
+        list.extend(frozen, (_freeze_value(v) for v in value))
+        return frozen
+    if isinstance(value, tuple):
+        return tuple(_freeze_value(v) for v in value)
+    if isinstance(value, set):
+        frozen = _FrozenSet()
+        set.update(frozen, (_freeze_value(v) for v in value))
+        return frozen
+    if isinstance(value, frozenset):
+        return frozenset(_freeze_value(v) for v in value)
+    if value is None or isinstance(value, (str, bytes, bool, int, float, complex)):
+        return value
+    raise TypeError(f'unsupported mutable or non-built-in value type: {type(value).__name__}')
 
 @dataclass(frozen=True)
 class Event:
@@ -18,6 +77,20 @@ class Event:
     malicious: Optional[int] = None
     attack_type: Optional[str] = None
 
+    def __post_init__(self):
+        if not isinstance(self.eid, str) or not all(isinstance(value, str) for value in
+                (self.action, self.resource_class, self.subject_class)):
+            raise TypeError('event id, action, resource class, and subject class must be strings')
+        if isinstance(self.ts, bool) or not isinstance(self.ts, (int, float)):
+            raise TypeError('event timestamp must be an integer or float')
+        if self.malicious is not None and not isinstance(self.malicious, int):
+            raise TypeError('event malicious label must be an integer or None')
+        if self.attack_type is not None and not isinstance(self.attack_type, str):
+            raise TypeError('event attack type must be a string or None')
+        if not isinstance(self.attrs, Mapping):
+            raise TypeError('event attrs must be a mapping of JSON-like values')
+        object.__setattr__(self, 'attrs', _freeze_value(self.attrs))
+
     @staticmethod
     def stutter_like(e: 'Event') -> 'Event':
         return Event(eid=f'stutter:{e.eid}', ts=e.ts, action='__STUTTER__',
@@ -27,6 +100,11 @@ class Event:
 class SystemState:
     """Finite deterministic state used by state atoms in the Phase-4 semantics."""
     values: Dict[str, Any] = field(default_factory=dict, compare=False, hash=False)
+
+    def __post_init__(self):
+        if not isinstance(self.values, Mapping):
+            raise TypeError('state values must be a mapping of JSON-like values')
+        object.__setattr__(self, 'values', _freeze_value(self.values))
 
 
 def transition(state: SystemState, event: Event) -> SystemState:
@@ -58,6 +136,11 @@ class Selector:
     action: str='*'
     resource_class: str='*'
     subject_class: str='*'
+
+    def __post_init__(self):
+        if not all(isinstance(value, str) for value in
+                   (self.action, self.resource_class, self.subject_class)):
+            raise TypeError('selector fields must be strings')
 
     def matches(self, e: Event) -> bool:
         if e.action == '__STUTTER__':
@@ -93,6 +176,39 @@ class Guard:
     all_of: Tuple['Guard', ...] = ()
     any_of: Tuple['Guard', ...] = ()
     none_of: Tuple['Guard', ...] = ()
+
+    def __post_init__(self):
+        def freeze_comparisons(rows):
+            frozen = []
+            for key, op, value in rows:
+                if not isinstance(key, str) or not isinstance(op, str):
+                    raise TypeError('guard comparison keys and operators must be strings')
+                frozen.append((key, op, _freeze_value(value)))
+            return tuple(frozen)
+        object.__setattr__(self, 'comparisons', freeze_comparisons(self.comparisons))
+        object.__setattr__(self, 'state_comparisons', freeze_comparisons(self.state_comparisons))
+        for name in ('seen_action', 'seen_resource', 'count_action', 'count_resource'):
+            value = getattr(self, name)
+            if value is not None and not isinstance(value, str):
+                raise TypeError(f'{name} must be a string or None')
+        if self.count_op is not None and not isinstance(self.count_op, str):
+            raise TypeError('count_op must be a string or None')
+        if self.count_threshold is not None and (isinstance(self.count_threshold, bool)
+                or not isinstance(self.count_threshold, int)):
+            raise TypeError('count_threshold must be an integer or None')
+        for name in ('seen_horizon', 'count_horizon', 'seq_horizon'):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise TypeError(f'{name} must be an integer')
+        seq_actions = tuple(self.seq_actions)
+        if not all(isinstance(action, str) for action in seq_actions):
+            raise TypeError('seq_actions must contain strings')
+        object.__setattr__(self, 'seq_actions', seq_actions)
+        for field_name in ('all_of', 'any_of', 'none_of'):
+            children = tuple(getattr(self, field_name))
+            if not all(isinstance(child, Guard) for child in children):
+                raise TypeError(f'{field_name} must contain Guard instances')
+            object.__setattr__(self, field_name, children)
 
     def _cmp(self, x, op, y) -> bool:
         if op=='==': return x==y
@@ -178,7 +294,11 @@ class Rule:
     guard: Guard=Guard()
 
     def __post_init__(self):
-        if self.effect not in (ALLOW,DENY):
+        if not isinstance(self.rid, str) or isinstance(self.priority, bool) or not isinstance(self.priority, int):
+            raise TypeError('rule id must be a string and priority must be an integer')
+        if not isinstance(self.selector, Selector) or not isinstance(self.guard, Guard):
+            raise TypeError('rule selector and guard must use supported model objects')
+        if not isinstance(self.effect, str) or self.effect not in (ALLOW,DENY):
             raise ValueError(f'invalid effect: {self.effect}')
 
 @dataclass(frozen=True)
@@ -189,6 +309,15 @@ class PolicyVersion:
     created_at: float = 0.0
 
     def __post_init__(self):
+        object.__setattr__(self, 'rules', tuple(self.rules))
+        if not isinstance(self.pid, str) or not isinstance(self.version, int):
+            raise TypeError('policy id must be a string and version must be an integer')
+        if isinstance(self.version, bool):
+            raise TypeError('policy version must be an integer, not a boolean')
+        if isinstance(self.created_at, bool) or not isinstance(self.created_at, (int, float)):
+            raise TypeError('policy creation time must be an integer or float')
+        if not all(isinstance(rule, Rule) for rule in self.rules):
+            raise TypeError('policy rules must contain Rule instances')
         ids=[r.rid for r in self.rules]
         if len(ids)!=len(set(ids)):
             raise ValueError('rule identifiers must be unique within one policy version')
@@ -344,8 +473,9 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
     """Exact bounded retention-abductive explainer.
 
     Replay starts from an empty SystemState with the default transition. This
-    API does not explain custom initial/evaluation states. Policy contents must
-    remain immutable; frozen dataclasses do not deep-freeze caller containers.
+    API does not explain custom initial/evaluation states. Event, state, and
+    policy inputs snapshot supported built-in containers; unsupported
+    caller-defined value types are rejected during construction.
 
     Sufficiency/minimality checks enumerate every assignment of the currently
     free explanatory units. The extraction therefore has worst-case time
