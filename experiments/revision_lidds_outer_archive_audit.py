@@ -35,6 +35,7 @@ def main() -> None:
     parser.add_argument("archive", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--inner-crc", action="store_true", help="Decompress and CRC-check every member in every recording ZIP")
+    parser.add_argument("--scenario", help="Scenario root, inferred when the archive contains exactly one nested recording root")
     args = parser.parse_args()
     outer_path = args.archive.resolve()
 
@@ -43,15 +44,26 @@ def main() -> None:
     outer_bad_member = outer.testzip()
     infos = [i for i in outer.infolist() if not i.is_dir()]
     nested = [i for i in infos if i.filename.lower().endswith(".zip") and not i.filename.startswith("__MACOSX/")]
+    roots = {PurePosixPath(i.filename).parts[0] for i in nested if PurePosixPath(i.filename).parts}
+    if args.scenario:
+        scenario = args.scenario
+        if not scenario or "/" in scenario or "\\" in scenario or scenario in {".", ".."}:
+            raise ValueError("--scenario must be one safe top-level directory name")
+        if roots != {scenario}:
+            raise ValueError(f"Requested scenario {scenario!r} does not match archive roots {sorted(roots)!r}")
+    elif len(roots) == 1:
+        scenario = next(iter(roots))
+    else:
+        raise ValueError(f"Cannot infer one scenario root from archive roots: {sorted(roots)!r}")
     macos_aux = [i.filename for i in infos if i.filename.startswith("__MACOSX/") or PurePosixPath(i.filename).name == ".DS_Store"]
     aggregate_uncompressed = Counter()
     structure_errors: list[dict[str, object]] = []
     split_counts = Counter()
     for item in nested:
         parts = PurePosixPath(item.filename).parts
-        if len(parts) == 3 and parts[0] == "CVE-2020-23839" and parts[1] in {"training", "validation"}:
+        if len(parts) == 3 and parts[0] == scenario and parts[1] in {"training", "validation"}:
             split = parts[1]
-        elif len(parts) == 4 and parts[0:2] == ("CVE-2020-23839", "test") and parts[2] in {"normal", "normal_and_attack"}:
+        elif len(parts) == 4 and parts[0:2] == (scenario, "test") and parts[2] in {"normal", "normal_and_attack"}:
             split = "test"
         else:
             split = "unexpected_path"
@@ -95,7 +107,7 @@ def main() -> None:
 
     result = {
         "dataset": "LID-DS 2021",
-        "scenario": "CVE-2020-23839",
+        "scenario": scenario,
         "source_archive": str(outer_path),
         "source_bytes": outer_path.stat().st_size,
         "source_sha256": hash_file(outer_path),

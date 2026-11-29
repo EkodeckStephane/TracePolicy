@@ -45,4 +45,3 @@ Source: [Elsevier Computers & Security journal page](https://shop.elsevier.com/j
 The official Elsevier journal page still displays the AI/ML moratorium language as of this check. The manuscript's explanatory comparison is substantive: it positions and evaluates KernelSHAP/LIME against the deterministic policy decision oracle. The evidence supports a material eligibility risk, but not a categorical decision about how the editors classify this mixed formal/XAI study. The earlier manuscript passed the journal's aims-and-scope screen before review, which is relevant context but does not explicitly resolve the current moratorium for a new submission.
 
 G15 remains **NOT VERIFIED** pending a written editorial determination. No inquiry has been sent. Removing the terminology while retaining the same experiments would not resolve the scientific policy question.
-

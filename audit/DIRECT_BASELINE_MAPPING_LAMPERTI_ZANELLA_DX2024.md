@@ -27,4 +27,3 @@ The paper therefore narrows generic claims about “first” minimal reasoning o
 ## Manuscript implication
 
 If the related-work section retains a broad discussion of formal DES diagnosis or uses algorithmic efficiency as a contribution, cite this published proceedings paper and distinguish model-based fault diagnosis from policy-decision explanation. Do not present it as an explainer baseline without a semantics-preserving adapter. Reviewers should be able to see that minimality itself is inherited and that TracePolicy's candidate distinction is its explicit event/rule intervention semantics, whose independent scientific value remains open.
-

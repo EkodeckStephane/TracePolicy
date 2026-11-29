@@ -7,4 +7,3 @@ The official Elsevier *Computers & Security* journal page, checked on 29 Novembe
 The authors' earlier submission received an aims-and-scope screen before substantive review, but the rejection letter did not address the current moratorium. No editorial inquiry has been sent, and no exception is presumed. G15 therefore remains **NOT VERIFIED**; the target-journal route is an independent open gate.
 
 Source: [official Elsevier Computers & Security page](https://shop.elsevier.com/journals/computers-and-security/0167-4048).
-

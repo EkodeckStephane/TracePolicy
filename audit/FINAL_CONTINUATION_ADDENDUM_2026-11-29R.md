@@ -22,4 +22,3 @@ Next scientific work should prioritize a fair, same-task baseline comparison and
 - [Restricted composability-family characterization](COMPOSABILITY_CLASS_CHARACTERIZATION_2026-11-28.md)
 - [Structured gate status](FINAL_SCIENTIFIC_GATE_STATUS.json)
 - CI: `https://github.com/EkodeckStephane/TracePolicy/actions/runs/46244820124`
-

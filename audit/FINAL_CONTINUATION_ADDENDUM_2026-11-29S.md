@@ -13,4 +13,3 @@ The institutional record identifies a DX'19 workshop contribution and provides a
 G1 and G5 remain **NOT VERIFIED**; overall status remains **NO-GO**. Do not state that TracePolicy introduces minimal temporal/event explanation generally. Continue only with a claim about explicit rule/event intervention if a policy-specific property or independent diagnostic advantage can be established.
 
 See [the full direct mapping](DIRECT_BASELINE_MAPPING_GOSSLER_DX19_2019.md), [the 2026 journal article mapping](DIRECT_BASELINE_MAPPING_GOSSLER_DES_2026.md), and [the updated SOTA review](SOTA_SYSTEMATIC_REVIEW.md).
-

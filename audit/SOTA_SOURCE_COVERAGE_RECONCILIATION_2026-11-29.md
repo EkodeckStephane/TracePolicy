@@ -24,4 +24,3 @@ The submitted manuscript bibliography cites the 2026 journal article for this di
 ## Phase decision
 
 G5 remains **NOT VERIFIED**. A reconciled source count is bookkeeping evidence, not proof that the literature search is exhaustive or that the original contribution has been established. G1 also remains **NOT VERIFIED**.
-

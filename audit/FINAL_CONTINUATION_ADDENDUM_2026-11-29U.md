@@ -11,4 +11,3 @@ The published Lamperti and Zanella DX 2024 OASIcs paper was added as an adjacent
 ## Decision
 
 G5 remains **NOT VERIFIED**; G1 remains **NOT VERIFIED**; overall status remains **NO-GO**. The manuscript is still unmodified pending completion of core scientific results and final related-work synthesis.
-

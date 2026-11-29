@@ -1,4 +1,4 @@
-"""Staged LID-DS 2021 evaluation for CVE-2020-23839.
+"""Staged LID-DS 2021 evaluation for one manifest-identified scenario.
 
 The source is the author's outer ZIP containing the official recording ZIPs.
 Stages are deliberately separated: freeze reads train/validation only;
@@ -27,6 +27,7 @@ ALERT_BUDGET = 0.01
 ALLOWLIST_GRID = (6, 12, 24, 48, 96, 192, 384, 10**9)
 PREDECESSOR_GRID = (0, 1, 3, 5)
 HORIZON = 2
+DEFAULT_SCENARIO = "CVE-2020-23839"
 BENCH_ACTIONS = ("close", "openat", "security_file_open", "fstat", "stat", "access")
 BENCH_PREDECESSORS = {
     "access": ("access", "close", "unlink"),
@@ -59,15 +60,15 @@ def write_json(path: Path, value) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def recording_entries(outer: zipfile.ZipFile, split: str):
+def recording_entries(outer: zipfile.ZipFile, split: str, scenario: str = DEFAULT_SCENARIO):
     result = []
     for info in outer.infolist():
         if not info.filename.lower().endswith(".zip") or info.filename.startswith("__MACOSX/"):
             continue
         parts = PurePosixPath(info.filename).parts
-        if split in ("training", "validation") and len(parts) == 3 and parts[:2] == ("CVE-2020-23839", split):
+        if split in ("training", "validation") and len(parts) == 3 and parts[:2] == (scenario, split):
             result.append(info)
-        elif split == "test" and len(parts) == 4 and parts[:2] == ("CVE-2020-23839", "test"):
+        elif split == "test" and len(parts) == 4 and parts[:2] == (scenario, "test"):
             result.append(info)
     return sorted(result, key=lambda i: i.filename)
 
@@ -226,12 +227,13 @@ def policy_for(action_counts: Counter, pair_counts: Counter, n: int, k: int):
             "rule_count": len(allowed) + sum(len(v) for v in (prevs or {}).values()) + 1}
 
 
-def scan_split(outer, split, selector=None, action_counts=None, pair_counts=None, policies=None):
+def scan_split(outer, split, selector=None, action_counts=None, pair_counts=None, policies=None,
+               scenario: str = DEFAULT_SCENARIO):
     rows = []
     totals = Counter()
     hours = 0.0
     labels = Counter()
-    for info in recording_entries(outer, split):
+    for info in recording_entries(outer, split, scenario):
         _, rec = nested_recording(outer, info)
         meta = metadata(rec, info)
         label = label_from_metadata(meta)
@@ -272,12 +274,19 @@ def freeze(source: Path, manifest_path: Path, out: Path) -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("status") != "pass" or manifest.get("source_sha256") != sha256_file(source):
         raise ValueError("Source archive does not match the completed integrity manifest")
+    scenario = manifest.get("scenario")
+    if not isinstance(scenario, str) or not scenario or "/" in scenario or "\\" in scenario or scenario in {".", ".."}:
+        raise ValueError("Integrity manifest must identify one safe LID-DS scenario name")
     start = time.perf_counter()
     action_counts, pair_counts = Counter(), Counter()
     with zipfile.ZipFile(source) as outer:
-        train_rows, train_summary = scan_split(outer, "training", {"NORMAL"}, action_counts, pair_counts)
+        train_rows, train_summary = scan_split(outer, "training", {"NORMAL"}, action_counts, pair_counts,
+                                               scenario=scenario)
         val_action_counts, val_pair_counts = Counter(), Counter()
-        val_rows, val_summary = scan_split(outer, "validation", {"NORMAL"}, val_action_counts, val_pair_counts)
+        val_rows, val_summary = scan_split(outer, "validation", {"NORMAL"}, val_action_counts, val_pair_counts,
+                                           scenario=scenario)
+        if not train_rows or not val_rows:
+            raise ValueError(f"Scenario {scenario} needs normal training and validation recordings")
         # Tune on aggregated normal-only validation transitions; no test stream or
         # test JSON is read here.
         configs = []
@@ -321,7 +330,8 @@ def freeze(source: Path, manifest_path: Path, out: Path) -> None:
         beth_p1 = {"allowed": BENCH_ACTIONS, "predecessors": BENCH_PREDECESSORS}
         val_final, val_final_summary = scan_split(outer, "validation", {"NORMAL"},
                                                  policies={"LIDDS_P0": p0, "LIDDS_P1": p1,
-                                                           "BETH_P0": beth_p0, "BETH_P1": beth_p1})
+                                                           "BETH_P0": beth_p0, "BETH_P1": beth_p1},
+                                                 scenario=scenario)
 
     frozen_policies = {
         "LIDDS_P0": {"allowed": list(p0["allowed"]), "predecessors": None,
@@ -343,7 +353,7 @@ def freeze(source: Path, manifest_path: Path, out: Path) -> None:
     selected_rule_core = {name: {"allowed": p["allowed"], "predecessors": p["predecessors"]}
                           for name, p in frozen_policies.items()}
     protocol = {
-        "dataset": "LID-DS 2021", "scenario": "CVE-2020-23839",
+        "dataset": "LID-DS 2021", "scenario": scenario,
         "source_archive": str(source.resolve()), "source_archive_sha256": manifest["source_sha256"],
         "archive_manifest_sha256": sha256_file(manifest_path),
         "raw_dataset_extracted_or_copied": False,
@@ -409,7 +419,9 @@ def load_frozen(out: Path):
 def evaluate(source: Path, manifest_path: Path, out: Path) -> None:
     frozen = load_frozen(out)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest["source_sha256"] != frozen["source_archive_sha256"] or sha256_file(source) != manifest["source_sha256"]:
+    if (manifest["source_sha256"] != frozen["source_archive_sha256"]
+            or manifest.get("scenario") != frozen.get("scenario")
+            or sha256_file(source) != manifest["source_sha256"]):
         raise ValueError("Dataset source changed after freeze")
     policies = {name: {"allowed": tuple(p["allowed"]),
                        "predecessors": None if p["predecessors"] is None else {k: tuple(v) for k, v in p["predecessors"].items()}}
@@ -417,8 +429,10 @@ def evaluate(source: Path, manifest_path: Path, out: Path) -> None:
     start = time.perf_counter()
     test_rows = []
     with zipfile.ZipFile(source) as outer:
-        for info in recording_entries(outer, "test"):
+        for info in recording_entries(outer, "test", frozen["scenario"]):
             test_rows.append(scan_recording(outer, info, policies=policies))
+    if not test_rows:
+        raise ValueError(f"Scenario {frozen['scenario']} has no test recordings")
     payload = {"protocol_sha256": frozen["protocol_sha256"],
                "source_archive_sha256": frozen["source_archive_sha256"],
                "test_json_opened": False, "test_category_names_used": False,
@@ -446,6 +460,9 @@ def score_labels(source: Path, manifest_path: Path, out: Path) -> None:
         raise ValueError("Label-free predictions changed after evaluation")
     if sha256_file(source) != frozen["source_archive_sha256"]:
         raise ValueError("Dataset source changed")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("scenario") != frozen.get("scenario") or manifest.get("source_sha256") != frozen.get("source_archive_sha256"):
+        raise ValueError("Integrity manifest differs from the frozen scenario or source")
     start = time.perf_counter()
     rows = {r["path"]: r for r in payload["predictions"]}
     class_counts = Counter()
@@ -453,7 +470,7 @@ def score_labels(source: Path, manifest_path: Path, out: Path) -> None:
     seconds = Counter()
     recording_rows = []
     with zipfile.ZipFile(source) as outer:
-        for info in recording_entries(outer, "test"):
+        for info in recording_entries(outer, "test", frozen["scenario"]):
             _, rec = nested_recording(outer, info)
             meta = metadata(rec, info)
             label = label_from_metadata(meta)
@@ -508,6 +525,9 @@ def verify(source: Path, manifest_path: Path, out: Path) -> None:
     labels = json.loads((out / "label_metrics.json").read_text(encoding="utf-8"))
     if sha256_file(source) != frozen["source_archive_sha256"]:
         raise ValueError("Source hash mismatch")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("scenario") != frozen.get("scenario"):
+        raise ValueError("Scenario differs between the frozen protocol and integrity manifest")
     if prediction["protocol_sha256"] != frozen["protocol_sha256"] or prediction["test_json_opened"]:
         raise ValueError("Prediction stage was not label-free or is not tied to frozen protocol")
     if json_hash(prediction["predictions"]) != prediction["predictions_sha256"]:
@@ -516,6 +536,8 @@ def verify(source: Path, manifest_path: Path, out: Path) -> None:
         raise ValueError("Label scoring used different predictions")
     if sum(labels["test_recording_label_counts"].values()) != prediction["summary"]["test_recordings"]:
         raise ValueError("Recording-level label coverage is incomplete")
+    if prediction["summary"]["test_recordings"] == 0:
+        raise ValueError("No test recordings were evaluated")
     report = {"verified": True, "protocol_sha256": frozen["protocol_sha256"],
               "source_archive_sha256": frozen["source_archive_sha256"],
               "test_recordings": prediction["summary"]["test_recordings"],

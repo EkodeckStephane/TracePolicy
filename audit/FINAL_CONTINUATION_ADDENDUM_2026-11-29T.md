@@ -13,4 +13,3 @@ The event-subsequence and choice-explanation concepts remain relevant prior art 
 - The last CI-verified remote audit snapshot is `79eebac33af111581b3b1bed60ee1f1ed3187acb`, run `46245602807` (success). This addendum changes audit documentation only; the next remote commit will receive its own CI run.
 
 Sources: [Inria activity report](https://radar.inria.fr/report/2019/spades/bibliography.html); [2026 journal article](https://doi.org/10.1016/j.artint.2026.104588); [direct internal mapping](DIRECT_BASELINE_MAPPING_GOSSLER_DX19_2019.md).
-

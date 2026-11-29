@@ -153,3 +153,6 @@ The official Elsevier page still states that the journal has a moratorium on sub
 
 Source: [Elsevier journal page](https://shop.elsevier.com/journals/computers-and-security/0167-4048).
 
+## LID-DS scenario portability implementation — 29 November 2026W
+
+The staged LID-DS evaluator now follows the scenario declared in its integrity manifest through all four stages, and the outer ZIP auditor infers or validates the scenario root. Two synthetic tests, the full local test suite, the 74-file frozen-publication verifier, and the revision-evidence verifier pass. This establishes the code path on fixtures only: no additional LID-DS scenario archive was available or evaluated. The prior CI run predates this patch, so a new remote run is required before the code change is considered snapshot-verified. G8 remains NOT VERIFIED; G11/G12 remain open pending commit and CI. Overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29W.md`.
