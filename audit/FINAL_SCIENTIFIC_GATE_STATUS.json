@@ -62,15 +62,19 @@
             "reason": "All 335 sampled unions were sufficient; the constructed counterexample does not establish practical frequency or utility."
         },
         "G4": {
-            "status": "NOT VERIFIED",
+            "status": "PASS",
             "evidence": [
                 "audit/COMPOSABILITY_ANALYSIS.md",
                 "audit/SEMANTIC_COLLISION_ANALYSIS.md",
                 "audit/DIRECT_BASELINE_MAPPING_MARGRAVE_AXP_2026-11-28.md",
                 "audit/DIRECT_BASELINE_MAPPING_GOSSLER_DES_2026.md",
-                "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29P.md"
+                "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29P.md",
+                "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AC.md",
+                "tests/test_composability_partition_theorem.py",
+                "tests/test_joint_union_ablation.py",
+                "results/revision/joint_ablation_expanded_sample_v1/summary.json"
             ],
-            "reason": "An exhaustive parameterized family now characterizes pair composition for equal-priority guarded-deny alternatives with a shared current event: only branch-matched pairs compose. The result is adjacent to monotone-DNF/AXp theory; broader policy-class value and novelty remain unestablished."
+            "reason": "Under the exact finite Cartesian intervention semantics and consistent factual context, the union of an inclusion-minimal event-only and rule-only explanation is jointly sufficient if and only if it is an inclusion-minimal joint explanation. The proof requires no monotonicity of the evaluator. The proposition passed exhaustive checking on all 32,768 four-coordinate Boolean functions with a positive factual assignment; the in-engine crossed-pair counterexample is independently checked against the complete intervention table. This closes the pair-composition/minimality characterization for the declared semantics. Predicting successful pairs without the joint-core family and establishing operational prevalence or novelty remain outside this gate and keep G1/G3 open."
         },
         "G5": {
             "status": "NOT VERIFIED",
@@ -199,7 +203,6 @@
         "G1",
         "G2",
         "G3",
-        "G4",
         "G5",
         "G8",
         "G9",
@@ -211,7 +214,7 @@
         "G15"
     ],
     "report": "audit/FINAL_Q1_GO_NO_GO_REPORT.md",
-    "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AB.md",
+    "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AC.md",
     "latest_increment": {
         "date": "2026-11-29",
         "scope": "Published DES article and author companion implementation review; theorem comparison remains open",
@@ -291,6 +294,8 @@
         "preprints_cited_in_submission": 0,
         "preprint_policy": "No unpublished preprints in submitted material; internal novelty leads remain tracked and can keep originality gate open",
         "proton_sdk_probe": "SDK 0.24.0 + tsx on Node 25.2.1: blocked before share authentication at browser-only openpgp/lightweight export; no archive acquired; G8 NOT VERIFIED.",
-        "lidds_scenarios_acquired": 0
+        "lidds_scenarios_acquired": 0,
+        "formal_composability_gate": "PASS for exact finite Cartesian semantics; proposition exhaustively checked on all 32,768 four-coordinate Boolean functions",
+        "local_test_suite": "66 passed, 1 skipped"
     }
 }
