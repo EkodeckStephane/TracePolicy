@@ -187,3 +187,9 @@ Detailed source-to-claim comparison: `audit/DIRECT_BASELINE_MAPPING_GOSSLER_DX19
 
 Publication-status check: Inria's 2019 SPADES activity report places the DX'19 item in its “Conferences without Proceedings” section. This confirms the absence of an archival proceedings volume in that official list but does not establish the workshop's presentation-review process. The workshop manuscript remains internal prior-art evidence and excluded from the submitted bibliography. The journal version of record remains the submitted source for this lineage.
 
+### Lamperti and Zanella (2024), minimalist DES diagnosis
+
+This published OASIcs DX 2024 proceedings paper studies model-based diagnosis during monitoring of asynchronous distributed DESs. It incrementally returns subset-minimal fault sets that entail an exact ordered observation sequence, using a lazy diagnoser and partial online knowledge compilation. It explicitly distinguishes the fault-diagnosis output from all diagnoses and states limits involving uncertainty and non-diagnosable faults. This is relevant adjacent work for claims about minimal reasoning over temporal event systems and efficient exact output generation. It does not explain an intrusion-alert class, intervene on observed event-position and policy-rule features, or compute a policy-preserving sufficient explanation. It should not be treated as a direct same-task baseline absent a semantics-preserving encoding.
+
+Source-to-claim mapping: `audit/DIRECT_BASELINE_MAPPING_LAMPERTI_ZANELLA_DX2024.md`.
+

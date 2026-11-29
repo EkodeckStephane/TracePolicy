@@ -141,3 +141,9 @@ This resolves the source-handling question, not the novelty collision: the older
 - [Full internal prior-art mapping](DIRECT_BASELINE_MAPPING_GOSSLER_DX19_2019.md)
 - [2026 peer-reviewed journal article](https://doi.org/10.1016/j.artint.2026.104588)
 
+## SOTA source-coverage reconciliation — 29 November 2026U
+
+The current comparison matrix parses as 21 source rows: 19 full texts reviewed, one peer-reviewed journal article assessed through publisher preview, and one DX'19 workshop lead listed institutionally as a conference without proceedings. A separate unreviewed preprint is retained only as an internal search lead. The previously reported aggregate of 21 sources did not reconcile to the current registers and is withdrawn. The row-level matrix and a new reconciliation report now define the coverage count. This bookkeeping correction does not establish literature completeness or originality; G1/G5 remain NOT VERIFIED and overall status remains NO-GO.
+
+A published OASIcs 2024 DES-diagnosis paper was also mapped as adjacent work. It computes subset-minimal model-based fault diagnoses incrementally, but its output and semantics differ from TracePolicy's decision-preserving event/rule intervention cores. It is relevant to claims about minimality and temporal diagnosis, not a direct IDS explanation baseline. See `audit/DIRECT_BASELINE_MAPPING_LAMPERTI_ZANELLA_DX2024.md`.
+

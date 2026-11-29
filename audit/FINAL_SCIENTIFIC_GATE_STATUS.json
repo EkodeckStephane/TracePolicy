@@ -76,9 +76,10 @@
                              "status":  "NOT VERIFIED",
                              "evidence":  [
                                               "audit/SOTA_SYSTEMATIC_REVIEW.md",
-                                              "audit/SOTA_COMPARISON_MATRIX.csv"
+                                              "audit/SOTA_COMPARISON_MATRIX.csv",
+                                              "audit/SOTA_SOURCE_COVERAGE_RECONCILIATION_2026-11-29.md"
                                           ],
-                             "reason":  "Twenty-one relevant sources are mapped internally: eighteen peer-reviewed full texts, one unreviewed public preprint retained only as a search lead, and two journal works assessed through publisher-facing pages/previews. The preprint is excluded from the submission and is not treated as validated evidence. Fair native-versus-adapted-versus-certified comparison and complete source-to-claim collision analysis remain incomplete. A direct DX\u002719 author-text comparison was added as an internal lead; archival proceedings and peer-review status remain unverified, so it is not treated as validated submitted evidence."
+                             "reason":  "The current comparison matrix contains 21 source rows: 19 full texts reviewed, one 2026 journal article assessed through publisher preview, and one DX\u002719 non-proceedings workshop lead excluded from submitted citations. A separate unreviewed preprint remains an internal lead only. The earlier aggregate count of 21 sources does not reconcile to these registers and is withdrawn; source-category reconciliation is recorded in audit/SOTA_SOURCE_COVERAGE_RECONCILIATION_2026-11-29.md. Fair native-versus-adapted-versus-certified comparison and complete source-to-claim collision analysis remain incomplete."
                          },
                   "G6":  {
                              "status":  "PASS",
