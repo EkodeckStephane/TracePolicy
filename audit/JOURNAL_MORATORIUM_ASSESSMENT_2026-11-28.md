@@ -33,3 +33,16 @@ Before treating Computers & Security as a viable venue, obtain a written editori
 > The manuscript studies inclusion-minimal explanations for deterministic, explicit, versioned intrusion-detection policies. It does not use a learned detector as its decision oracle, but it includes substantive KernelSHAP and LIME comparisons as explainer baselines. Does this work fall within the journal's current moratorium on submissions featuring AI/ML as significant components?
 
 No inquiry has been sent. The user-provided editor letter is evidence only for the earlier submission's scope treatment.
+
+## Venue-policy check — 29 November 2026V
+
+Elsevier's official Computers & Security page was rechecked. It states that the journal has a moratorium on submissions featuring AI or ML as significant components and that submissions applying AI/ML techniques to system-security and privacy topics will not be considered. The manuscript makes substantive KernelSHAP and LIME comparisons in its IDS framing and experiments; its decision oracle itself is a deterministic explicit policy. The public rule does not determine whether those explainer baselines make AI/ML a significant component in this case. The earlier submission's aims-and-scope screening is relevant but did not address the moratorium. No written editorial determination has been obtained, so G15 remains NOT VERIFIED and the venue route remains unresolved.
+
+Source: [Elsevier Computers & Security journal page](https://shop.elsevier.com/journals/computers-and-security/0167-4048), checked 2026-11-29.
+
+## Current-policy recheck — 29 November 2026
+
+The official Elsevier journal page still displays the AI/ML moratorium language as of this check. The manuscript's explanatory comparison is substantive: it positions and evaluates KernelSHAP/LIME against the deterministic policy decision oracle. The evidence supports a material eligibility risk, but not a categorical decision about how the editors classify this mixed formal/XAI study. The earlier manuscript passed the journal's aims-and-scope screen before review, which is relevant context but does not explicitly resolve the current moratorium for a new submission.
+
+G15 remains **NOT VERIFIED** pending a written editorial determination. No inquiry has been sent. Removing the terminology while retaining the same experiments would not resolve the scientific policy question.
+

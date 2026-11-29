@@ -9,8 +9,8 @@
                        "audit_ci_run":  "46187269734",
                        "audit_ci_conclusion":  "success",
                        "current_verified_branch":  "revision/cose-2026-review",
-                       "current_verified_commit":  "890f2a0026dfc52893525603aa781057d4caa435",
-                       "current_verified_ci_run":  "46245170832",
+                       "current_verified_commit":  "1e32730cbc519408bd9227b9ed49be2d066557ee",
+                       "current_verified_ci_run":  "46249603495",
                        "current_verified_ci_conclusion":  "success",
                        "local_worktree_branch":  "codex/restore-temporal-position-regression",
                        "local_worktree_commit":  "eccbd9e1be63f3385220f4850191355069516dc7",
@@ -188,9 +188,10 @@
                               "evidence":  [
                                                "audit/JOURNAL_SCOPE_GATE_2026-11-27.md",
                                                "audit/SCIENTIFIC_GAP_REGISTER.csv",
-                                               "audit/JOURNAL_MORATORIUM_ASSESSMENT_2026-11-28.md"
+                                               "audit/JOURNAL_MORATORIUM_ASSESSMENT_2026-11-28.md",
+                                               "https://shop.elsevier.com/journals/computers-and-security/0167-4048 (rechecked 2026-11-29)"
                                            ],
-                              "reason":  "Elsevier\u0027s current moratorium covers submissions featuring AI/ML as significant components. TracePolicy\u0027s decision oracle is a deterministic explicit policy, but the manuscript\u0027s KernelSHAP/LIME comparisons are substantive; the public wording and prior editor letter do not settle eligibility for a new submission. Written editorial clarification is required."
+                              "reason":  "The official Elsevier journal page was rechecked on 2026-11-29 and states that submissions featuring AI/ML as significant components are under moratorium and that applying AI/ML to system-security topics will not be considered. The manuscript has substantive SHAP/LIME comparisons in its IDS framing and experiments, while its decision oracle is a deterministic explicit policy. Whether those explainer comparisons trigger the moratorium is not resolved by the public wording. The earlier submission received a positive aims-and-scope screen before review, but the decision letter did not address this moratorium. No written editorial determination has been obtained; G15 remains NOT VERIFIED."
                           }
               },
     "blocking_gates":  [

@@ -147,3 +147,9 @@ The current comparison matrix parses as 21 source rows: 19 full texts reviewed, 
 
 A published OASIcs 2024 DES-diagnosis paper was also mapped as adjacent work. It computes subset-minimal model-based fault diagnoses incrementally, but its output and semantics differ from TracePolicy's decision-preserving event/rule intervention cores. It is relevant to claims about minimality and temporal diagnosis, not a direct IDS explanation baseline. See `audit/DIRECT_BASELINE_MAPPING_LAMPERTI_ZANELLA_DX2024.md`.
 
+## Venue-policy recheck — 29 November 2026V
+
+The official Elsevier page still states that the journal has a moratorium on submissions featuring AI/ML as significant components and excludes applying AI/ML techniques to system security and privacy. TracePolicy's decision oracle is a deterministic policy engine; its KernelSHAP/LIME comparisons are substantively framed and evaluated. The publisher wording does not resolve whether those baselines make AI/ML significant in this manuscript. The previous submission passed an aims-and-scope screen but was not explicitly assessed against the moratorium. No editorial inquiry has been sent. G15 remains NOT VERIFIED; the target-venue route is unresolved.
+
+Source: [Elsevier journal page](https://shop.elsevier.com/journals/computers-and-security/0167-4048).
+
