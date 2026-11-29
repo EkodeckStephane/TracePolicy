@@ -4,13 +4,15 @@
 
 ## Rule
 
-The manuscript bibliography will use the peer-reviewed journal or proceedings version when one exists. An unpublished preprint will not be cited as if it were a published article and will not be used as the sole evidentiary basis for a claim about the established literature. Preprints may be consulted internally to discover a work or identify a possible research direction; before the work enters the manuscript, its publication status, final metadata, and relevant claims must be checked against the published version and an authoritative publisher or proceedings record.
+The submitted article, supplement, response to reviewers, and cover letter will cite no unpublished preprints. When a preprint has a peer-reviewed journal or proceedings version, cite and assess the published version, using its authoritative record and full text for the specific claim. A preprint copy is not a substitute for checking the publication version.
 
-If no peer-reviewed version exists, the work is excluded from the manuscript's core related-work evidence under the authors' current preference. If awareness of an active, unpublished result is scientifically necessary, that exception requires explicit author approval and transparent labeling as a preprint; it must not be presented as an article. A publication record alone is insufficient when the relevant full text or claim cannot be checked.
+When a relevant work exists only as a preprint, do not cite it in any submitted material and do not treat its claims as established findings. Keep it in the internal literature-surveillance and novelty register as an unreviewed lead. If it could materially overlap with TracePolicy, record the uncertainty and keep the affected originality gate open until the result can be assessed through a peer-reviewed version or other independently verifiable evidence. Do not omit such a lead from internal novelty assessment merely because it is excluded from the manuscript bibliography.
+
+This is the authors' strict project rule. No exception is authorized for the current submission.
 
 ## Rationale and scope
 
-Preprints are not peer-reviewed articles, and their claims can change or contain errors. Peer review reduces some risks but does not guarantee correctness; published work must also be checked critically. Elsevier's general publishing-ethics guidance says citations should generally be peer-reviewed, while its sharing FAQ defines a preprint as an unreviewed author manuscript and permits authors to share one; these sources do not establish a universal prohibition on citing preprints. Journal-specific instructions govern. This rule is a manuscript standard for this project.
+Preprints have not undergone conventional journal or proceedings peer review, so their claims may change or contain errors. Peer review reduces some risks but does not guarantee correctness; published work must also be checked critically. Elsevier's general publishing-ethics guidance says citations should generally be peer-reviewed, while the journal's and publisher's policies do not create a universal ban on citing preprints. The current project's stricter exclusion is therefore a deliberate quality standard, not a claim that every Q1 journal prohibits such citations.
 
 Publisher guidance checked: [Elsevier publishing ethics](https://www.elsevier.com/about/policies-and-standards/publishing-ethics) and [Elsevier sharing FAQ](https://www.elsevier.com/about/policies-and-standards/sharing/policy-faq).
 
@@ -18,10 +20,11 @@ Publisher guidance checked: [Elsevier publishing ethics](https://www.elsevier.co
 
 For each bibliography item, record:
 
-1. Whether a peer-reviewed publication exists.
+1. Whether a peer-reviewed publication exists, including a title or version change.
 2. The authoritative journal/proceedings record, publication date, version, and DOI.
 3. Whether the full text was examined for the particular claim being cited.
-4. Whether any preprint differs materially from the published version.
+4. Whether any preprint differs materially from the published version; cite only the version of record in submitted materials.
 5. Whether the citation is central prior art, adjacent context, or background.
 
-Do not retain a citation whose identity, publication status, or claim support remains uncertain. Maintain an internal lead register for excluded preprints separately from the manuscript bibliography.
+Do not retain a citation whose identity, publication status, or claim support remains uncertain. Maintain an internal lead register for excluded preprints separately from the manuscript bibliography, and link each lead to the originality-risk assessment it informs.
+
