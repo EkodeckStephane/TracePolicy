@@ -1,4 +1,4 @@
-﻿{
+{
     "audit_date":  "2026-11-29",
     "repository":  {
                        "branch":  "revision/cose-2026-review",
@@ -9,8 +9,8 @@
                        "audit_ci_run":  "46187269734",
                        "audit_ci_conclusion":  "success",
                        "current_verified_branch":  "revision/cose-2026-review",
-                       "current_verified_commit":  "42d552ab7db48e4071182e48aa50ce95898a3068",
-                       "current_verified_ci_run":  "46249963002",
+                       "current_verified_commit":  "d72e3ce6737f81ad972d5b8bbc33f2a29fca5b07",
+                       "current_verified_ci_run":  "46250928985",
                        "current_verified_ci_conclusion":  "success",
                        "local_worktree_branch":  "codex/restore-temporal-position-regression",
                        "local_worktree_commit":  "eccbd9e1be63f3385220f4850191355069516dc7",
@@ -211,7 +211,7 @@
                            "G15"
                        ],
     "report":  "audit/FINAL_Q1_GO_NO_GO_REPORT.md",
-    "latest_addendum":  "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29W.md",
+    "latest_addendum":  "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29X.md",
     "latest_increment":  {
                              "date":  "2026-11-29",
                              "scope":  "Published DES article and author companion implementation review; theorem comparison remains open",
@@ -274,20 +274,21 @@
                                                           "result_sha256":  "75b6b6f438eee34eea5dbc7bc5a2dc2874678a5847f1f1a851cd7f22f3b85b60",
                                                           "assessment":  "restricted constructed family; no operational prevalence or novelty claim"
                                                       },
-                             "latest_remote_commit":  "42d552ab7db48e4071182e48aa50ce95898a3068",
-                             "latest_remote_ci":  "46249963002 success",
+                             "latest_remote_commit":  "d72e3ce6737f81ad972d5b8bbc33f2a29fca5b07",
+                             "latest_remote_ci":  "46250928985 success",
                              "response_pdf_sha256":  "f1ce8701423ca9bcbef687d8e99c2af2efa364e5d309b990ebc9dd920c78814f",
                              "frozen_protocol_manifest":  "74 entries verified; zero mismatches",
                              "regression_test_restored":  true,
                              "initial_ci_failure_reason":  "manifest hash stale after the newly restored regression test; corrected in commit 9bee35b",
-                             "current_remote_commit":  "42d552ab7db48e4071182e48aa50ce95898a3068",
-                             "current_remote_ci_run":  46249963002,
+                             "current_remote_commit":  "d72e3ce6737f81ad972d5b8bbc33f2a29fca5b07",
+                             "current_remote_ci_run":  46250928985,
                              "current_remote_ci_conclusion":  "success",
                              "additional_lidds_scenarios_identified":  2,
                              "additional_lidds_scenarios_acquired":  0,
                              "scenario_parameterized_evaluator_verified":  true,
                              "scenario_parameterization_test_status":  "2 targeted tests and full local suite passed; 74/74 frozen-file hashes verified; synthetic fixtures only; no second LID-DS archive evaluated",
-                             "latest_addendum":  "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29W.md",
+                             "scenario_parameterization_remote_ci":  "46250928985 success on d72e3ce6737f81ad972d5b8bbc33f2a29fca5b07",
+                             "latest_addendum":  "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29X.md",
                              "preprints_cited_in_submission":  0,
                              "preprint_policy":  "No unpublished preprints in submitted material; internal novelty leads remain tracked and can keep originality gate open"
                          }

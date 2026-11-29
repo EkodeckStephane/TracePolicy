@@ -156,3 +156,7 @@ Source: [Elsevier journal page](https://shop.elsevier.com/journals/computers-and
 ## LID-DS scenario portability implementation — 29 November 2026W
 
 The staged LID-DS evaluator now follows the scenario declared in its integrity manifest through all four stages, and the outer ZIP auditor infers or validates the scenario root. Two synthetic tests, the full local test suite, the 74-file frozen-publication verifier, and the revision-evidence verifier pass. This establishes the code path on fixtures only: no additional LID-DS scenario archive was available or evaluated. The prior CI run predates this patch, so a new remote run is required before the code change is considered snapshot-verified. G8 remains NOT VERIFIED; G11/G12 remain open pending commit and CI. Overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29W.md`.
+
+## Remote verification update — 29 November 2026X
+
+The code and test changes are now committed at `d72e3ce6737f81ad972d5b8bbc33f2a29fca5b07`; GitHub Actions run `46250928985` passed the full workflow. This closes the CI check for this snapshot only. No new LID-DS scenario archive was evaluated, so G8 remains NOT VERIFIED; the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29X.md`.
