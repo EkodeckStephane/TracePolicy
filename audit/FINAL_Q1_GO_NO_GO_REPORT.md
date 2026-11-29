@@ -173,3 +173,8 @@ The correction is committed at `581a0e11d1da12939debfef8cab8cbb8f93adc43`; CI ru
 ## Update: 2026-11-29AA–AB — LID-DS acquisition status
 
 A size discrepancy was found between the prior screen of two individual LID-DS 2021 Proton-share objects and a third-party scenario page that does not identify its dataset edition. The official 2021 archive identity therefore remains subject to byte-level confirmation. The official Proton Drive SDK was installed only in a temporary directory; its Node 25/tsx probe failed before authentication because the crypto dependency exposes `openpgp/lightweight` only for browser builds. No archive was acquired or evaluated. G8 remains **NOT VERIFIED** and the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AA.md` and `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AB.md`.
+
+
+## Formal composability gate update
+
+An exact pair-composition proposition has now been proved for the finite Cartesian intervention domains used by the evaluator: the union of an inclusion-minimal event-only core and an inclusion-minimal rule-only core is jointly sufficient exactly when it is itself a joint inclusion-minimal core. The proof needs a common factual context, disjoint event/rule coordinates, and exact universal sufficiency; it does not assume monotonicity of the target classifier. Exhaustive validation covered all 32,768 four-coordinate Boolean functions with a positive factual assignment, and both the theorem check and the engine-level crossed-pair witness tests pass. This closes G4 for the declared semantics. The proposition is generic AXp-level structure and is not claimed as novel; G1 and G3 remain open. Overall decision stays **NO-GO**.
