@@ -164,3 +164,7 @@ The code and test changes are now committed at `d72e3ce6737f81ad972d5b8bbc33f2a2
 ## Output-path safety correction — 29 November 2026Y
 
 The multi-scenario CLI now requires an explicit output directory for any non-default scenario, preventing accidental overwrite of the historical CVE-2020-23839 result directory. The default scenario retains its established output. Three targeted synthetic tests, the full local suite, and all 74 frozen-publication hash checks pass. CI for this final safety correction is pending; no additional LID-DS archive has been evaluated. G8 remains NOT VERIFIED and the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Y.md`.
+
+## Output-path safeguard CI result — 29 November 2026Z
+
+The correction is committed at `581a0e11d1da12939debfef8cab8cbb8f93adc43`; CI run `46251864090` passed the complete workflow. The implementation is now snapshot-verified. Its evidence remains fixture-based until a second LID-DS scenario archive is evaluated. G8 remains NOT VERIFIED and the overall decision remains **NO-GO**. See `audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29Z.md`.
