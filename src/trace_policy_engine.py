@@ -520,24 +520,42 @@ class Explanation:
     def from_dict(cls, payload: Dict[str, Any]) -> 'Explanation':
         required={'target_class','event_positions','rule_ids','witnesses','unit_count','checks',
                   'policy_version','policy_content_sha256','context_sha256'}
-        if set(payload)!=required:
+        if not isinstance(payload,dict) or set(payload)!=required:
             raise ValueError('serialized explanation fields do not match the certificate schema')
+        if not isinstance(payload['target_class'],str) or not payload['target_class']:
+            raise ValueError('serialized explanation target_class must be a nonempty string')
+        event_positions=payload['event_positions']
+        rule_ids=payload['rule_ids']
+        witnesses=payload['witnesses']
+        if not isinstance(event_positions,(list,tuple)) or any(type(i) is not int or i<0 for i in event_positions):
+            raise ValueError('serialized explanation event_positions must be nonnegative integers')
+        if len(set(event_positions))!=len(event_positions):
+            raise ValueError('serialized explanation event_positions must be unique')
+        if not isinstance(rule_ids,(list,tuple)) or any(not isinstance(rid,str) or not rid for rid in rule_ids):
+            raise ValueError('serialized explanation rule_ids must be nonempty strings')
+        if len(set(rule_ids))!=len(rule_ids):
+            raise ValueError('serialized explanation rule_ids must be unique')
+        if not isinstance(witnesses,dict) or any(not isinstance(unit,str) or not isinstance(assignment,dict)
+                                                 for unit,assignment in witnesses.items()):
+            raise ValueError('serialized explanation witnesses must map unit strings to assignments')
+        if any(not isinstance(name,str) or type(bit) is not int or bit not in (0,1)
+               for assignment in witnesses.values() for name,bit in assignment.items()):
+            raise ValueError('serialized explanation witness coordinates and bits are malformed')
+        for name in ('unit_count','checks','policy_version'):
+            if type(payload[name]) is not int or payload[name]<0:
+                raise ValueError(f'serialized explanation {name} must be a nonnegative integer')
+        if any(not isinstance(payload[name],str) for name in ('policy_content_sha256','context_sha256')):
+            raise ValueError('serialized explanation fingerprints must be strings')
         explanation=cls(
-            target_class=str(payload['target_class']),
-            event_positions=tuple(int(i) for i in payload['event_positions']),
-            rule_ids=tuple(str(rid) for rid in payload['rule_ids']),
-            witnesses={str(unit):{str(name):int(bit) for name,bit in assignment.items()}
-                       for unit,assignment in payload['witnesses'].items()},
-            unit_count=int(payload['unit_count']), checks=int(payload['checks']),
-            policy_version=int(payload['policy_version']),
-            policy_content_sha256=str(payload['policy_content_sha256']),
-            context_sha256=str(payload['context_sha256']),
+            target_class=payload['target_class'], event_positions=tuple(event_positions),
+            rule_ids=tuple(rule_ids), witnesses={unit:dict(assignment) for unit,assignment in witnesses.items()},
+            unit_count=payload['unit_count'], checks=payload['checks'],
+            policy_version=payload['policy_version'], policy_content_sha256=payload['policy_content_sha256'],
+            context_sha256=payload['context_sha256'],
         )
         for digest in (explanation.policy_content_sha256, explanation.context_sha256):
             if len(digest)!=64 or any(ch not in '0123456789abcdef' for ch in digest):
                 raise ValueError('serialized explanation contains an invalid SHA-256 fingerprint')
-        if any(bit not in (0,1) for assignment in explanation.witnesses.values() for bit in assignment.values()):
-            raise ValueError('serialized explanation witness values must be binary')
         return explanation
 
 

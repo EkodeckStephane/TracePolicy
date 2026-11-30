@@ -40,6 +40,12 @@ The audit identified an ordering discrepancy with a concrete wildcard/exact sele
 
 **NO-GO for closing Phase 3.** The elementary finite-set proofs are sound under the stated assumptions. The output-order discrepancy is now documented and scoped as representational, subject to manuscript clarification. The complete theorem, oracle, state-transition, witness, and composability audits remain open. The local test pass is regression evidence, not a proof of semantic equivalence.
 
+## Certificate API extension — 30 November 2026
+
+The explanation serialization path now records canonical policy and context digests, checks those bindings on reload, and provides `verify_explanation_certificate` for exact sufficiency and deletion-witness validation. The independent finite model checker passed on commit `68ab9dee57c46db8797fafa2931b8c9247b4148d` (GitHub Actions run `46386148846`); the semantic API validator and its adversarial tests passed all workflow steps on commit `d5b66500df29e08231e6e6bdaf5e0eccb53bbbc2` (run `46388754758`). The validator itself reuses the production reference evaluator; it is not an independent implementation. Independent replay remains limited to the generated finite model and saved-evidence cases.
+
+The follow-up change that strictly rejects malformed JSON types is local and unverified remotely as of this report. The whole theorem-to-API audit remains open, including update/horizon/history paths, selector-reduction conditions, and the all-supported-state proof-to-code mapping. **G2 remains NOT VERIFIED; Phase 3 remains NO-GO.** These implementation checks do not establish novelty.
+
 ## Independent finite-domain model check — 2026-11-27
 
 An independently written executable model was added at `scripts/independent_semantics_modelcheck.py`. It implements transitions, guards, selectors, priorities, and classification separately from the production evaluator; expected outcomes do not call the production classifier, guard, transition, or `_class_under_mask` functions. The saved result is `audit/independent_semantics_modelcheck_2026-11-26.json` (the filename records the run artifact's original date).

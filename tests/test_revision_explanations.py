@@ -116,6 +116,18 @@ def test_reloaded_explanation_binds_context_and_replays_witnesses_independently(
     invalid_target=tpe.Explanation.from_dict(wrong_target)
     assert not tpe.verify_explanation_certificate(invalid_target,tr,policy,horizon)
 
+    fractional_bit=json.loads(json.dumps(serialized))
+    first_witness=next(iter(fractional_bit['witnesses']))
+    first_coordinate=next(iter(fractional_bit['witnesses'][first_witness]))
+    fractional_bit['witnesses'][first_witness][first_coordinate]=0.5
+    with pytest.raises(ValueError,match='coordinates and bits'):
+        tpe.Explanation.from_dict(fractional_bit)
+
+    string_position=json.loads(json.dumps(serialized))
+    string_position['event_positions']=[str(i) for i in string_position['event_positions']]
+    with pytest.raises(ValueError,match='event_positions'):
+        tpe.Explanation.from_dict(string_position)
+
 def update_fixture():
     old=tpe.PolicyVersion('update',1,(tpe.Rule('A',0,tpe.ALLOW,tpe.Selector()),))
     new=tpe.PolicyVersion('update',2,old.rules+(tpe.Rule('D',10,tpe.DENY,tpe.Selector('connect'),tpe.Guard(seq_actions=('read','exec','connect'),seq_horizon=3)),))

@@ -213,7 +213,7 @@
         "G15"
     ],
     "report": "audit/FINAL_Q1_GO_NO_GO_REPORT.md",
-    "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-30AI.md",
+    "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-30AJ.md",
     "latest_increment": {
         "date": "2026-11-29",
         "scope": "Published DES article and author companion implementation review; theorem comparison remains open",
@@ -289,7 +289,7 @@
         "scenario_parameterization_test_status": "3 targeted tests and full local suite passed; 74/74 frozen-file hashes verified; synthetic fixtures only; no second LID-DS archive evaluated",
         "scenario_parameterization_remote_ci": "46250928985 success on d72e3ce6737f81ad972d5b8bbc33f2a29fca5b07",
         "scenario_output_path_safeguard": "three targeted tests pass; CI run 46251864090 passed on commit 581a0e11d1da12939debfef8cab8cbb8f93adc43",
-        "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-30AI.md",
+        "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-30AJ.md",
         "preprints_cited_in_submission": 0,
         "preprint_policy": "No unpublished preprints in submitted material; internal novelty leads remain tracked and can keep originality gate open",
         "proton_sdk_probe": "SDK 0.24.0 + tsx on Node 25.2.1: blocked before share authentication at browser-only openpgp/lightweight export; no archive acquired; G8 NOT VERIFIED.",
@@ -300,14 +300,15 @@
         "explanation_certificate_semantic_validator": "implemented locally; 26 focused and 75 full-suite tests passed; uses production reference evaluator; CI pending",
         "frozen_publication_manifest": "75 files verified; zero mismatches",
         "revision_evidence_verification": "1,320 Docker, 896 chronological, and 60 live witnesses independently checked",
-        "current_remote_commit": "6b80f3f3512d3e9e53bd09b35c141fbb6018e165",
+        "current_remote_commit": "d5b66500df29e08231e6e6bdaf5e0eccb53bbbc2",
         "pending_worktree_changes": true,
         "last_remote_ci_run": 46387355054,
         "last_remote_ci_conclusion": "success",
         "cross_platform_artifact_hash_fix": "path-specific -text and exact CRLF blob; 75 files verified locally and in Linux CI",
         "snapshot_ci_verified": true,
         "full_workflow_steps_passed": 20,
-        "new_semantic_certificate_validator": "local only; 26 focused and 75 full-suite tests passed; exact-commit CI pending",
+        "new_semantic_certificate_validator": "commit d5b66500df29e08231e6e6bdaf5e0eccb53bbbc2; exact CI run 46388754758 pending; 26 focused and 75 full-suite local tests passed",
+        "strict_certificate_schema": "additional local hardening tests passed; next exact commit and CI pending",
         "overall_decision": "NO-GO"
     }
 }
