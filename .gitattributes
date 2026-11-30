@@ -4,6 +4,7 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.json text eol=lf
+audit/independent_semantics_modelcheck_certificate_binding_2026-11-29.json -text
 *.ps1 text eol=lf
 *.sh text eol=lf
 .gitattributes text eol=lf

@@ -213,7 +213,7 @@
         "G15"
     ],
     "report": "audit/FINAL_Q1_GO_NO_GO_REPORT.md",
-    "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AD.md",
+    "latest_addendum": "audit/FINAL_CONTINUATION_ADDENDUM_2026-11-29AE.md",
     "latest_increment": {
         "date": "2026-11-29",
         "scope": "Published DES article and author companion implementation review; theorem comparison remains open",
@@ -299,8 +299,11 @@
         "explanation_certificate_binding": "local tests and independent finite model check passed; exact-commit CI pending",
         "frozen_publication_manifest": "75 files verified; zero mismatches",
         "revision_evidence_verification": "1,320 Docker, 896 chronological, and 60 live witnesses independently checked",
-        "current_remote_commit": "105192007ac03c06de750b94ce88f155fca7f633",
+        "current_remote_commit": "9ff761a7897259e893cd207a4180021d15b02cce",
         "pending_worktree_changes": true,
+        "last_remote_ci_run": 46316363773,
+        "last_remote_ci_conclusion": "failure: manifest hash for new JSON artifact differed after Windows CRLF to Linux LF conversion; tests and independent model checker passed",
+        "cross_platform_artifact_hash_fix": "path-specific -text attribute; local manifest verification passes; rerun pending",
         "overall_decision": "NO-GO"
     }
 }
