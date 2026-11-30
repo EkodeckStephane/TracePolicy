@@ -1,0 +1,18 @@
+# Explanation certificate validator — 30 November 2026
+
+## Change
+
+Added `verify_explanation_certificate` as a semantic check on top of `verify_explanation_binding`. It verifies that the reported target is the factual alert class, the selected core is exactly sufficient over the declared intervention domain, the declared universe size is consistent, and the certificate contains exactly one witness for every retained unit. Each witness must retain the other core units, release its named unit, assign every domain coordinate, and produce a class different from the target.
+
+The existing independent semantic model checker remains a separate evidence path; this API verifier itself calls the production reference evaluator and is not described as an independent implementation.
+
+## Verification
+
+- Focused explanation tests: **26 passed**.
+- Full local test suite: **75 passed**.
+- Frozen-publication manifest: **75 files, zero mismatches** after updating the implementation and test hashes.
+- Adversarial cases reject a witness with its released unit retained, a missing witness, a wrong target class, and the previously covered changed trace/policy/horizon bindings.
+
+## Limits and gate status
+
+The semantic API verifier is bounded by the existing exact sufficiency backend and its 18-unit ceiling. Witness checks show necessity of each selected unit, while the exhaustive sufficiency check establishes the returned core's sufficiency within the declared domain. External mathematical review of all theorems, update/version paths, selector reduction, and unsupported states remains open. The local tests do not close G2; the overall scientific decision remains **NO-GO** pending exact-commit CI and the wider proof-to-code audit.

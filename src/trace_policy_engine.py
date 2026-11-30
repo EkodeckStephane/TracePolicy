@@ -558,6 +558,45 @@ def verify_explanation_binding(explanation: Explanation, trace: Sequence[Event],
             and explanation.context_sha256==_explanation_context_sha256(trace,horizon,relevant_only))
 
 
+def verify_explanation_certificate(explanation: Explanation, trace: Sequence[Event], policy: PolicyVersion,
+                                   horizon: int=4, relevant_only: bool=False,
+                                   max_units: int=18) -> bool:
+    """Validate binding, exact sufficiency, and every minimality witness.
+
+    This validator checks semantics using the reference evaluator. Independent
+    implementation evidence is supplied separately by the model checker.
+    """
+    if not verify_explanation_binding(explanation,trace,policy,horizon,relevant_only):
+        return False
+    try:
+        event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
+    except (TypeError,ValueError):
+        return False
+    if (len(set(explanation.event_positions))!=len(explanation.event_positions)
+            or len(set(explanation.rule_ids))!=len(explanation.rule_ids)
+            or explanation.unit_count!=len(units)
+            or explanation.checks<0):
+        return False
+    if explanation.target_class!=reference_eval(trace,policy).alert_class or explanation.target_class==NOALERT:
+        return False
+    core={f'e:{i}' for i in explanation.event_positions}
+    core.update(f'r:{rid}' for rid in explanation.rule_ids)
+    if not exact_sufficiency_of_selected(trace,policy,core,horizon,max_units,relevant_only):
+        return False
+    if set(explanation.witnesses)!=core:
+        return False
+    unit_index={unit:i for i,unit in enumerate(units)}
+    for released,assignment in explanation.witnesses.items():
+        if set(assignment)!=set(units) or any(bit not in (0,1) for bit in assignment.values()):
+            return False
+        if assignment[released]!=0 or any(assignment[unit]!=1 for unit in core-{released}):
+            return False
+        bits=tuple(int(assignment[unit]) for unit in units)
+        if _class_under_mask(trace,policy,event_positions,rule_ids,bits)==explanation.target_class:
+            return False
+    return True
+
+
 def _neutralized_trace(trace: Sequence[Event], keep_event_positions:Set[int]) -> List[Event]:
     return [e if i in keep_event_positions else Event.stutter_like(e) for i,e in enumerate(trace)]
 

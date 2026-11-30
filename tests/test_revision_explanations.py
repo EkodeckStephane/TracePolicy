@@ -76,6 +76,7 @@ def test_reloaded_explanation_binds_context_and_replays_witnesses_independently(
     serialized=json.loads(json.dumps(asdict(explanation),sort_keys=True))
     restored=tpe.Explanation.from_dict(serialized)
     assert tpe.verify_explanation_binding(restored,tr,policy,horizon)
+    assert tpe.verify_explanation_certificate(restored,tr,policy,horizon)
 
     eps,rids,units=tpe.explanation_unit_info(tr,policy,horizon)
     _,table=independent_table(tr,policy,eps,rids)
@@ -98,6 +99,22 @@ def test_reloaded_explanation_binds_context_and_replays_witnesses_independently(
     same_version_changed_policy=tpe.PolicyVersion(policy.pid,policy.version,tuple(different_rules))
     assert not tpe.verify_explanation_binding(restored,tr,same_version_changed_policy,horizon)
     assert not tpe.verify_explanation_binding(restored,tr,policy,horizon+1)
+
+    tampered=json.loads(json.dumps(serialized))
+    released=next(iter(tampered['witnesses']))
+    tampered['witnesses'][released][released]=1
+    invalid_witness=tpe.Explanation.from_dict(tampered)
+    assert not tpe.verify_explanation_certificate(invalid_witness,tr,policy,horizon)
+
+    missing_witness=json.loads(json.dumps(serialized))
+    missing_witness['witnesses'].pop(next(iter(missing_witness['witnesses'])))
+    incomplete=tpe.Explanation.from_dict(missing_witness)
+    assert not tpe.verify_explanation_certificate(incomplete,tr,policy,horizon)
+
+    wrong_target=json.loads(json.dumps(serialized))
+    wrong_target['target_class']=tpe.NOALERT
+    invalid_target=tpe.Explanation.from_dict(wrong_target)
+    assert not tpe.verify_explanation_certificate(invalid_target,tr,policy,horizon)
 
 def update_fixture():
     old=tpe.PolicyVersion('update',1,(tpe.Rule('A',0,tpe.ALLOW,tpe.Selector()),))
