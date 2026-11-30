@@ -128,6 +128,12 @@ def test_reloaded_explanation_binds_context_and_replays_witnesses_independently(
     with pytest.raises(ValueError,match='event_positions'):
         tpe.Explanation.from_dict(string_position)
 
+def test_policy_and_rule_identifiers_match_strict_certificate_schema():
+    with pytest.raises(TypeError,match='nonempty string'):
+        tpe.Rule('',0,tpe.ALLOW,tpe.Selector())
+    with pytest.raises(TypeError,match='nonempty string'):
+        tpe.PolicyVersion('',1,())
+
 def update_fixture():
     old=tpe.PolicyVersion('update',1,(tpe.Rule('A',0,tpe.ALLOW,tpe.Selector()),))
     new=tpe.PolicyVersion('update',2,old.rules+(tpe.Rule('D',10,tpe.DENY,tpe.Selector('connect'),tpe.Guard(seq_actions=('read','exec','connect'),seq_horizon=3)),))

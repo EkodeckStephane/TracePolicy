@@ -372,8 +372,8 @@ class Rule:
     guard: Guard=Guard()
 
     def __post_init__(self):
-        if not isinstance(self.rid, str) or isinstance(self.priority, bool) or not isinstance(self.priority, int):
-            raise TypeError('rule id must be a string and priority must be an integer')
+        if not isinstance(self.rid, str) or not self.rid or isinstance(self.priority, bool) or not isinstance(self.priority, int):
+            raise TypeError('rule id must be a nonempty string and priority must be an integer')
         if not isinstance(self.selector, Selector) or not isinstance(self.guard, Guard):
             raise TypeError('rule selector and guard must use supported model objects')
         if not isinstance(self.effect, str) or self.effect not in (ALLOW,DENY):
@@ -388,8 +388,8 @@ class PolicyVersion:
 
     def __post_init__(self):
         object.__setattr__(self, 'rules', tuple(self.rules))
-        if not isinstance(self.pid, str) or not isinstance(self.version, int):
-            raise TypeError('policy id must be a string and version must be an integer')
+        if not isinstance(self.pid, str) or not self.pid or not isinstance(self.version, int):
+            raise TypeError('policy id must be a nonempty string and version must be an integer')
         if isinstance(self.version, bool):
             raise TypeError('policy version must be an integer, not a boolean')
         if isinstance(self.created_at, bool) or not isinstance(self.created_at, (int, float)):
