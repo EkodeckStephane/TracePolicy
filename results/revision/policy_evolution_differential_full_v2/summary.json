@@ -1,0 +1,133 @@
+{
+  "operation_window_pairs": 1476,
+  "known_operation_window_counts_match": {
+    "tighten_bruteforce_threshold": true,
+    "relax_bruteforce_threshold": true,
+    "remove_admin_deny_rule": true
+  },
+  "target": "factual ordered pair (old-policy decision, updated-policy decision)",
+  "by_operation": {
+    "tighten_bruteforce_threshold": {
+      "operation_window_pairs": 604,
+      "actual_window_length_distribution": {
+        "3": 2,
+        "4": 4,
+        "5": 598
+      },
+      "assignment_count_distribution": {
+        "16": 2,
+        "32": 4,
+        "64": 598
+      },
+      "total_minimal_certificates": 604,
+      "alternatives_per_pair": {
+        "min": 1,
+        "median": 1.0,
+        "max": 1
+      },
+      "certificate_cardinality": {
+        "min": 4,
+        "median": 4.0,
+        "max": 4
+      },
+      "retained_event_positions": {
+        "min": 3,
+        "median": 3.0,
+        "max": 3
+      },
+      "fraction_retaining_current_event": 1.0,
+      "fraction_retaining_edit_coordinate": 1.0,
+      "fraction_using_strict_event_subset": 0.9966887417218543
+    },
+    "relax_bruteforce_threshold": {
+      "operation_window_pairs": 693,
+      "actual_window_length_distribution": {
+        "4": 2,
+        "5": 691
+      },
+      "assignment_count_distribution": {
+        "32": 2,
+        "64": 691
+      },
+      "total_minimal_certificates": 693,
+      "alternatives_per_pair": {
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "certificate_cardinality": {
+        "min": 5,
+        "median": 5,
+        "max": 5
+      },
+      "retained_event_positions": {
+        "min": 4,
+        "median": 4,
+        "max": 4
+      },
+      "fraction_retaining_current_event": 1.0,
+      "fraction_retaining_edit_coordinate": 1.0,
+      "fraction_using_strict_event_subset": 0.9971139971139971
+    },
+    "remove_admin_deny_rule": {
+      "operation_window_pairs": 179,
+      "actual_window_length_distribution": {
+        "1": 1,
+        "2": 2,
+        "3": 1,
+        "5": 175
+      },
+      "assignment_count_distribution": {
+        "16": 1,
+        "4": 1,
+        "64": 175,
+        "8": 2
+      },
+      "total_minimal_certificates": 179,
+      "alternatives_per_pair": {
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "certificate_cardinality": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "retained_event_positions": {
+        "min": 1,
+        "median": 1,
+        "max": 1
+      },
+      "fraction_retaining_current_event": 1.0,
+      "fraction_retaining_edit_coordinate": 1.0,
+      "fraction_using_strict_event_subset": 0.994413407821229
+    }
+  },
+  "pooled": {
+    "total_minimal_certificates": 1476,
+    "actual_window_length_distribution": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 6,
+      "5": 1464
+    },
+    "assignment_count_distribution": {
+      "16": 3,
+      "32": 6,
+      "4": 1,
+      "64": 1464,
+      "8": 2
+    },
+    "certificate_cardinality": {
+      "min": 2,
+      "median": 4.0,
+      "max": 5
+    },
+    "fraction_retaining_current_event": 1.0,
+    "fraction_retaining_edit_coordinate": 1.0,
+    "fraction_using_strict_event_subset": 0.9966124661246613
+  },
+  "interpretation_scope": "exact characterization of selected changed-decision operation-window pairs in one retrospective corpus; generic AXp representation; no external-generalization or novelty claim"
+}

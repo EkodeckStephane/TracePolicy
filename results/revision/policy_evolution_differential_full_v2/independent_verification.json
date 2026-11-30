@@ -1,0 +1,19 @@
+{
+  "operation_window_pairs_verified": 1476,
+  "window_lengths_verified": {
+    "1_to_5": true
+  },
+  "assignment_counts_verified": true,
+  "expected_operation_window_counts": {
+    "tighten_bruteforce_threshold": 604,
+    "relax_bruteforce_threshold": 693,
+    "remove_admin_deny_rule": 179
+  },
+  "case_level_aggregates_recomputed": true,
+  "complete_minimal_families_match_independent_exhaustive_enumeration": true,
+  "edit_coordinate_invariant_holds_for_all_certificates": true,
+  "certificates_checked": 1476,
+  "deletion_witnesses_checked": 6239,
+  "input_and_source_hashes_match_manifest": true,
+  "verification_scope": "same reference evaluator and update constructor; separate corpus scan, bit-mask enumeration, complete-family enumeration, witness validation, and summary aggregation"
+}

@@ -1,0 +1,14 @@
+{
+  "operation_window_pairs_verified": 1476,
+  "expected_operation_window_counts": {
+    "tighten_bruteforce_threshold": 604,
+    "relax_bruteforce_threshold": 693,
+    "remove_admin_deny_rule": 179
+  },
+  "input_hashes_match_generator_manifest": true,
+  "complete_minimal_families_match_exhaustive_enumeration": true,
+  "edit_coordinate_invariant_holds_for_all_certificates": true,
+  "certificates_checked": 1476,
+  "deletion_witnesses_checked": 6239,
+  "verification_scope": "same reference evaluator and policy update constructor; separate scan, bit-mask truth-table generation, and exhaustive subset enumeration"
+}
