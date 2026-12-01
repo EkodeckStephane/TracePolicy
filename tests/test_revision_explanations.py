@@ -48,6 +48,15 @@ def test_unknown_selected_units_are_rejected():
     _,tr,p,h=controlled_cases()[0]
     with pytest.raises(ValueError): tpe.exact_sufficiency_of_selected(tr,p,{'r:nonexistent'},h)
 
+def test_policy_versions_match_nonnegative_certificate_schema():
+    with pytest.raises(ValueError, match='policy version must be nonnegative'):
+        tpe.PolicyVersion('negative-version', -1, ())
+    serialized=json.loads(json.dumps(asdict(tpe.min_explain_bruteforce(
+        [tpe.Event('e0', 0.0, 'read', 'file', 'user')],
+        tpe.PolicyVersion('zero-alert', 0, (tpe.Rule('deny', 1, tpe.DENY,
+            tpe.Selector(action='read')),)), horizon=1)), sort_keys=True))
+    assert tpe.Explanation.from_dict(serialized).policy_version == 0
+
 def test_sufficient_prefix_can_be_nonminimal():
     name,tr,p,h=next(c for c in controlled_cases() if c[0]=='distractors')
     eps,rids,units=tpe.explanation_unit_info(tr,p,h)

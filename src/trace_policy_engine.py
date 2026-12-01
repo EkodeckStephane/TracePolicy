@@ -392,6 +392,8 @@ class PolicyVersion:
             raise TypeError('policy id must be a nonempty string and version must be an integer')
         if isinstance(self.version, bool):
             raise TypeError('policy version must be an integer, not a boolean')
+        if self.version < 0:
+            raise ValueError('policy version must be nonnegative')
         if isinstance(self.created_at, bool) or not isinstance(self.created_at, (int, float)):
             raise TypeError('policy creation time must be an integer or float')
         if not all(isinstance(rule, Rule) for rule in self.rules):
