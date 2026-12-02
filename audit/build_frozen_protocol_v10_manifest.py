@@ -34,5 +34,5 @@ if missing:
     raise SystemExit(f"Missing v10 publication files: {missing}")
 lines = [f"{hashlib.sha256((ROOT / path).read_bytes()).hexdigest()}  {path}"
          for path in sorted(paths)]
-TARGET.write_text("\n".join(lines) + "\n", encoding="utf-8")
+TARGET.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 print(f"Wrote {TARGET.name}: {len(lines)} files; scoped updates={len(ALLOWED)}")
