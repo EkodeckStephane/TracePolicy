@@ -169,3 +169,34 @@ def test_nested_policy_event_and_state_values_are_immutable_snapshots():
             assert False, 'unsupported mutable input accepted'
         except TypeError:
             pass
+
+
+def test_frozen_container_base_class_mutators_cannot_change_bound_content():
+    event=Event('immutable',0,'read','file','user',
+                {'nested':{'items':['safe']},'tags':{'trusted'}})
+    state=SystemState({'nested':{'items':['safe']},'tags':{'trusted'}})
+    policy=PolicyVersion('immutable',1,(Rule('deny-read',1,DENY,
+        Selector(action='read'),Guard(comparisons=(('nested','==',{'items':['safe']}),))),))
+    trace=[event]
+    explanation=min_explain_bruteforce(trace,policy,horizon=1)
+    policy_hash=policy_content_sha256(policy)
+    context_hash=explanation.context_sha256
+
+    attempts=(
+        lambda: dict.__setitem__(event.attrs,'new','value'),
+        lambda: list.append(event.attrs['nested']['items'],'changed'),
+        lambda: set.add(event.attrs['tags'],'changed'),
+        lambda: dict.__setitem__(state.values['nested'],'new','value'),
+        lambda: list.append(state.values['nested']['items'],'changed'),
+        lambda: list.append(policy.rules[0].guard.comparisons[0][2]['items'],'changed'),
+    )
+    for attempt in attempts:
+        try:
+            attempt()
+            assert False,'base-class mutator changed a supposedly frozen value'
+        except TypeError:
+            pass
+
+    assert policy_content_sha256(policy)==policy_hash
+    assert min_explain_bruteforce(trace,policy,horizon=1).context_sha256==context_hash
+    assert verify_explanation_binding(explanation,trace,policy,1)

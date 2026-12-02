@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Tuple, Optional, Sequence, Set
 from collections import defaultdict
 from itertools import product
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence, Set as AbstractSet
 import hashlib
 import json
 
@@ -11,37 +11,76 @@ ALLOW='ALLOW'; DENY='DENY'
 NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
 
 
-class _FrozenList(list):
-    """List-compatible defensive snapshot whose contents cannot be mutated."""
+class _FrozenList(Sequence):
+    """Immutable sequence snapshot without inheriting mutable list storage."""
+    __slots__ = ('_items',)
+    def __init__(self, values=()):
+        object.__setattr__(self, '_items', tuple(values))
+    def __setattr__(self, name, value):
+        raise TypeError('frozen policy/event/state values are immutable')
+    def __getitem__(self, index): return self._items[index]
+    def __iter__(self): return iter(self._items)
+    def __len__(self): return len(self._items)
+    def __eq__(self, other):
+        if isinstance(other, (list, tuple, _FrozenList)):
+            return tuple(self) == tuple(other)
+        return NotImplemented
+    def __repr__(self): return repr(list(self._items))
     def _immutable(self, *args, **kwargs):
         raise TypeError('frozen policy/event/state values are immutable')
     __setitem__ = __delitem__ = append = clear = extend = insert = pop = remove = reverse = sort = _immutable
     __iadd__ = __imul__ = _immutable
     def __deepcopy__(self, memo):
         import copy
-        return [copy.deepcopy(value, memo) for value in self]
+        return [copy.deepcopy(value, memo) for value in self._items]
 
 
-class _FrozenDict(dict):
-    """Dict-compatible defensive snapshot whose contents cannot be mutated."""
+class _FrozenDict(Mapping):
+    """Immutable mapping snapshot without inheriting mutable dict storage."""
+    __slots__ = ('_data',)
+    def __init__(self, values=()):
+        from types import MappingProxyType
+        object.__setattr__(self, '_data', MappingProxyType(dict(values)))
+    def __setattr__(self, name, value):
+        raise TypeError('frozen policy/event/state values are immutable')
+    def __getitem__(self, key): return self._data[key]
+    def __iter__(self): return iter(self._data)
+    def __len__(self): return len(self._data)
+    def __eq__(self, other):
+        if isinstance(other, Mapping): return dict(self.items()) == dict(other.items())
+        return NotImplemented
+    def __repr__(self): return repr(dict(self._data))
     def _immutable(self, *args, **kwargs):
         raise TypeError('frozen policy/event/state values are immutable')
     __setitem__ = __delitem__ = clear = pop = popitem = setdefault = update = _immutable
     __ior__ = _immutable
     def __deepcopy__(self, memo):
         import copy
-        return {copy.deepcopy(key, memo): copy.deepcopy(value, memo) for key, value in self.items()}
+        return {copy.deepcopy(key, memo): copy.deepcopy(value, memo) for key, value in self._data.items()}
 
 
-class _FrozenSet(set):
-    """Set-compatible defensive snapshot whose contents cannot be mutated."""
+class _FrozenSet(AbstractSet):
+    """Immutable set snapshot without inheriting mutable set storage."""
+    __slots__ = ('_items', '_kind')
+    def __init__(self, values=(), kind='set'):
+        object.__setattr__(self, '_items', frozenset(values))
+        object.__setattr__(self, '_kind', kind)
+    def __setattr__(self, name, value):
+        raise TypeError('frozen policy/event/state values are immutable')
+    def __contains__(self, value): return value in self._items
+    def __iter__(self): return iter(self._items)
+    def __len__(self): return len(self._items)
+    def __eq__(self, other):
+        if isinstance(other, AbstractSet): return self._items == frozenset(other)
+        return NotImplemented
+    def __repr__(self): return repr(set(self._items))
     def _immutable(self, *args, **kwargs):
         raise TypeError('frozen policy/event/state values are immutable')
     add = clear = difference_update = discard = intersection_update = pop = remove = symmetric_difference_update = update = _immutable
     __ior__ = __iand__ = __ixor__ = __isub__ = _immutable
     def __deepcopy__(self, memo):
         import copy
-        return {copy.deepcopy(value, memo) for value in self}
+        return {copy.deepcopy(value, memo) for value in self._items}
 
 
 def _freeze_value(value):
@@ -49,21 +88,15 @@ def _freeze_value(value):
     if isinstance(value, _FrozenDict | _FrozenList | _FrozenSet):
         return value
     if isinstance(value, Mapping):
-        frozen = _FrozenDict()
-        dict.update(frozen, (( _freeze_value(k), _freeze_value(v)) for k, v in value.items()))
-        return frozen
+        return _FrozenDict((_freeze_value(k), _freeze_value(v)) for k, v in value.items())
     if isinstance(value, list):
-        frozen = _FrozenList()
-        list.extend(frozen, (_freeze_value(v) for v in value))
-        return frozen
+        return _FrozenList(_freeze_value(v) for v in value)
     if isinstance(value, tuple):
         return tuple(_freeze_value(v) for v in value)
     if isinstance(value, set):
-        frozen = _FrozenSet()
-        set.update(frozen, (_freeze_value(v) for v in value))
-        return frozen
+        return _FrozenSet((_freeze_value(v) for v in value), 'set')
     if isinstance(value, frozenset):
-        return frozenset(_freeze_value(v) for v in value)
+        return _FrozenSet((_freeze_value(v) for v in value), 'frozenset')
     if value is None or isinstance(value, (str, bytes, bool, int, float, complex)):
         return value
     raise TypeError(f'unsupported mutable or non-built-in value type: {type(value).__name__}')
@@ -82,12 +115,13 @@ def _canonical_value(value):
         pairs=[(_canonical_value(k),_canonical_value(v)) for k,v in value.items()]
         pairs.sort(key=lambda pair: json.dumps(pair[0],sort_keys=True,separators=(',',':')))
         return {'type': 'mapping', 'items': pairs}
-    if isinstance(value, list): return {'type': 'list', 'items': [_canonical_value(v) for v in value]}
+    if isinstance(value, (_FrozenList, list)): return {'type': 'list', 'items': [_canonical_value(v) for v in value]}
     if isinstance(value, tuple): return {'type': 'tuple', 'items': [_canonical_value(v) for v in value]}
-    if isinstance(value, (set,frozenset)):
+    if isinstance(value, (_FrozenSet, set, frozenset)):
         items=[_canonical_value(v) for v in value]
         items.sort(key=lambda item: json.dumps(item,sort_keys=True,separators=(',',':')))
-        return {'type': 'frozenset' if isinstance(value,frozenset) else 'set', 'items': items}
+        kind = value._kind if isinstance(value, _FrozenSet) else ('frozenset' if isinstance(value,frozenset) else 'set')
+        return {'type': kind, 'items': items}
     raise TypeError(f'unsupported value in canonical fingerprint: {type(value).__name__}')
 
 
@@ -151,7 +185,7 @@ class Event:
     action: str
     resource_class: str
     subject_class: str
-    attrs: Dict[str, Any] = field(default_factory=dict, compare=False, hash=False)
+    attrs: Mapping[str, Any] = field(default_factory=dict, compare=False, hash=False)
     malicious: Optional[int] = None
     attack_type: Optional[str] = None
 
@@ -177,7 +211,7 @@ class Event:
 @dataclass(frozen=True)
 class SystemState:
     """Finite deterministic state used by state atoms in the Phase-4 semantics."""
-    values: Dict[str, Any] = field(default_factory=dict, compare=False, hash=False)
+    values: Mapping[str, Any] = field(default_factory=dict, compare=False, hash=False)
 
     def __post_init__(self):
         if not isinstance(self.values, Mapping):
