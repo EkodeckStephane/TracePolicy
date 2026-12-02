@@ -200,3 +200,16 @@ def test_frozen_container_base_class_mutators_cannot_change_bound_content():
     assert policy_content_sha256(policy)==policy_hash
     assert min_explain_bruteforce(trace,policy,horizon=1).context_sha256==context_hash
     assert verify_explanation_binding(explanation,trace,policy,1)
+
+
+def test_unsupported_guard_operators_are_rejected_at_construction():
+    for build in (
+        lambda: Guard(comparisons=(('action','approximately','read'),)),
+        lambda: Guard(state_comparisons=(('event_count','matches',1),)),
+        lambda: Guard(count_action='read',count_op='same-as'),
+    ):
+        try:
+            build()
+            assert False,'unsupported comparison operator accepted by public constructor'
+        except ValueError:
+            pass

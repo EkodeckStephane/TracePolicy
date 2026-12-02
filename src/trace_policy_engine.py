@@ -9,6 +9,8 @@ import json
 
 ALLOW='ALLOW'; DENY='DENY'
 NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
+_COMPARISON_OPERATORS=frozenset({'==','!=','>','>=','<','<=','in','notin',
+                                 'startswith','endswith','contains'})
 
 
 class _FrozenList(Sequence):
@@ -295,6 +297,8 @@ class Guard:
             for key, op, value in rows:
                 if not isinstance(key, str) or not isinstance(op, str):
                     raise TypeError('guard comparison keys and operators must be strings')
+                if op not in _COMPARISON_OPERATORS:
+                    raise ValueError(f'unsupported decidable comparison operator: {op}')
                 frozen.append((key, op, _freeze_value(value)))
             return tuple(frozen)
         object.__setattr__(self, 'comparisons', freeze_comparisons(self.comparisons))
@@ -305,6 +309,8 @@ class Guard:
                 raise TypeError(f'{name} must be a string or None')
         if self.count_op is not None and not isinstance(self.count_op, str):
             raise TypeError('count_op must be a string or None')
+        if self.count_op is not None and self.count_op not in _COMPARISON_OPERATORS:
+            raise ValueError(f'unsupported count comparison operator: {self.count_op}')
         if self.count_threshold is not None and (isinstance(self.count_threshold, bool)
                 or not isinstance(self.count_threshold, int)):
             raise TypeError('count_threshold must be an integer or None')
