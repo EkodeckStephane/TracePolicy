@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, sqlite3, hashlib, os, re
+import json, sqlite3, hashlib, os, re, math
 from pathlib import Path
 from collections import Counter
 from typing import Iterable, Iterator, Dict, Any, Optional, Sequence, Tuple, Set
@@ -101,6 +101,13 @@ class EntityIndex:
 
 def iter_events(json_files: Sequence[Path], entity_db: Path, malicious_ids: Optional[Set[str]]=None,
                 max_events: Optional[int]=None) -> Iterator[Event]:
+    if max_events is not None and (type(max_events) is not int or max_events < 0):
+        raise ValueError('max_events must be a nonnegative integer or None')
+    if malicious_ids is not None and (not isinstance(malicious_ids, set) or
+            any(not isinstance(value, str) for value in malicious_ids)):
+        raise TypeError('malicious_ids must be a set of strings or None')
+    if max_events == 0:
+        return
     idx=EntityIndex(entity_db); mal={x.strip().upper() for x in (malicious_ids or set()) if x.strip()}
     emitted=0
     try:
@@ -114,9 +121,22 @@ def iter_events(json_files: Sequence[Path], entity_db: Path, malicious_ids: Opti
                     su=_uuid(obj.get('subject')); ou=_uuid(obj.get('predicateObject')); o2=_uuid(obj.get('predicateObject2'))
                     evu=_uuid(obj.get('uuid'))
                     et=_event_type(obj.get('type'))
-                    ts=_unwrap(obj.get('timestampNanos'))
-                    try: ts=float(ts)/1e9
-                    except Exception: ts=float(emitted)
+                    raw_ts=_unwrap(obj.get('timestampNanos'))
+                    if raw_ts is None:
+                        # CDM records without a timestamp retain the adapter's documented
+                        # deterministic ordinal fallback. Present but malformed timestamps
+                        # are rejected so that ordering is never silently fabricated.
+                        ts=float(emitted)
+                    else:
+                        if isinstance(raw_ts, bool):
+                            raise ValueError(f'invalid timestampNanos in {fp}:{emitted + 1}: boolean')
+                        try:
+                            nanos=float(raw_ts)
+                        except (TypeError, ValueError, OverflowError) as exc:
+                            raise ValueError(f'invalid timestampNanos in {fp}:{emitted + 1}') from exc
+                        if not math.isfinite(nanos):
+                            raise ValueError(f'non-finite timestampNanos in {fp}:{emitted + 1}')
+                        ts=nanos/1e9
                     otype,opath,ometa=idx.get(ou)
                     path=str(_unwrap(obj.get('predicateObjectPath')) or opath or '')
                     props=_properties_map(obj.get('properties',{}))
