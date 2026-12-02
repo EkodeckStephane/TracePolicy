@@ -7,6 +7,7 @@ import pytest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'src'),str(ROOT/'experiments')]
 import trace_policy_engine as tpe
+import policy_io as policy_io
 from revision_explanation_benchmark import controlled_cases, independent_table, all_minimal_cores, sufficient
 from revision_proof import certify_fixed_set
 
@@ -233,3 +234,43 @@ def test_sequence_guard_snapshots_an_ordered_sequence():
     guard=tpe.Guard(seq_actions=actions)
     actions.reverse()
     assert guard.seq_actions==('read','connect')
+
+def test_policy_csv_roundtrip_preserves_only_its_declared_guard_forms(tmp_path):
+    policy=tpe.PolicyVersion('csv',3,(
+        tpe.Rule('allow-read',10,tpe.ALLOW,tpe.Selector('read')),
+        tpe.Rule('D_DARPA_UNSEEN_SELECTOR',0,tpe.DENY,tpe.Selector(),
+                 tpe.Guard(comparisons=(('action','!=','__STUTTER__'),))),
+    ))
+    path=tmp_path/'policy.csv'
+    policy_io.save_policy_csv(policy,path)
+    loaded=policy_io.load_policy_csv(path)
+    assert tpe.policy_content_sha256(loaded)==tpe.policy_content_sha256(policy)
+    for actions in (('read',),('connect',),('read','connect')):
+        trace=[tpe.Event(str(i),float(i),a,'resource','user') for i,a in enumerate(actions)]
+        assert tpe.reference_eval(trace,loaded).alert_class==tpe.reference_eval(trace,policy).alert_class
+
+def test_policy_csv_refuses_to_drop_unrepresentable_guards(tmp_path):
+    policy=tpe.PolicyVersion('lossy',1,(
+        tpe.Rule('sequence',1,tpe.DENY,tpe.Selector('connect'),
+                 tpe.Guard(seq_actions=('read','connect'),seq_horizon=2)),
+    ))
+    with pytest.raises(ValueError,match='cannot represent guard'):
+        policy_io.save_policy_csv(policy,tmp_path/'policy.csv')
+    assert not (tmp_path/'policy.csv').exists()
+
+def test_policy_csv_refuses_to_drop_nondefault_creation_time(tmp_path):
+    policy=tpe.PolicyVersion('dated',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),),created_at=12.5)
+    with pytest.raises(ValueError,match='default created_at value'):
+        policy_io.save_policy_csv(policy,tmp_path/'policy.csv')
+    assert not (tmp_path/'policy.csv').exists()
+
+@pytest.mark.parametrize('csv_text,match',[
+    ('pid,version,rid,priority,effect,action,resource_class,subject_class,fallback_nonstutter\np,1,A,1,DENY,read,resource,user,0\nq,1,B,1,DENY,write,resource,user,0\n','share one nonempty policy id'),
+    ('pid,version,rid,priority,effect,action,resource_class,subject_class,fallback_nonstutter\np,1,A,1,DENY,read,resource,user,0.5\n','exactly 0 or 1'),
+    ('pid,version,rid,priority,effect,action,resource_class,subject_class,fallback_nonstutter\np,1,A,1,DENY,read,resource,user,1\n','reserved for the DARPA fallback rule'),
+])
+def test_policy_csv_loader_rejects_inconsistent_or_unrepresentable_rows(tmp_path,csv_text,match):
+    path=tmp_path/'bad.csv'
+    path.write_text(csv_text,encoding='utf-8')
+    with pytest.raises(ValueError,match=match):
+        policy_io.load_policy_csv(path)

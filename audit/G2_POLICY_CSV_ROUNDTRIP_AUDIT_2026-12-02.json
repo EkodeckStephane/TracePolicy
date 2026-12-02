@@ -1,0 +1,18 @@
+{
+  "legacy_loss_demo": {
+    "original_class": "Gap",
+    "legacy_csv_reloaded_class": "Violation",
+    "decision_changed": true
+  },
+  "new_save_rejects_unrepresentable_guard": true,
+  "supported_policy_hash_roundtrip": true,
+  "historical_darpa_artifact": {
+    "path": "results/raw/rq5_darpa_policy_rules.csv",
+    "rule_count": 79,
+    "policy_id": "DARPA_CADETS_WHITELIST",
+    "version": 1,
+    "fallback_rid": "D_DARPA_UNSEEN_SELECTOR",
+    "fallback_guard_preserved": true
+  },
+  "scope": "guard forms supported by the CSV adapter, malformed/inconsistent metadata tests, and one archived DARPA policy; no claim that every external CSV is trustworthy"
+}
