@@ -1,0 +1,80 @@
+{
+  "cases_checked": 14,
+  "date": "2026-12-02",
+  "malformed_inputs_rejected": 12,
+  "outcomes": [
+    {
+      "case": "event_timestamp_nan",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "event_timestamp_positive_infinity",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "event_timestamp_negative_infinity",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "boolean_malicious_label",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "policy_created_at_nan",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "policy_created_at_positive_infinity",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "policy_created_at_negative_infinity",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "retention_horizon_boolean",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "retention_horizon_fractional",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "retention_horizon_string",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "retention_horizon_negative_-1",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "retention_horizon_negative_-4",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "accepted": true,
+      "actual": 3,
+      "case": "zero_uses_required_monitor_horizon"
+    },
+    {
+      "accepted": true,
+      "actual": 5,
+      "case": "larger_integer_is_preserved"
+    }
+  ],
+  "scientific_gate_effect": "bounded G2 input-validation evidence; does not close G2 or alter scientific claims",
+  "scope": "Event timestamps and labels, PolicyVersion creation time, and IncrementalEvaluator retention_horizon only",
+  "valid_retention_cases_preserved": 2
+}

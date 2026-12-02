@@ -274,3 +274,37 @@ def test_policy_csv_loader_rejects_inconsistent_or_unrepresentable_rows(tmp_path
     path.write_text(csv_text,encoding='utf-8')
     with pytest.raises(ValueError,match=match):
         policy_io.load_policy_csv(path)
+
+@pytest.mark.parametrize('timestamp',[float('nan'),float('inf'),float('-inf')])
+def test_event_rejects_nonfinite_timestamps(timestamp):
+    with pytest.raises(ValueError,match='timestamp must be finite'):
+        tpe.Event('bad-time',timestamp,'read','file','user')
+
+def test_event_rejects_boolean_malicious_label():
+    with pytest.raises(TypeError,match='malicious label must be an integer'):
+        tpe.Event('bad-label',0,'read','file','user',malicious=True)
+
+@pytest.mark.parametrize('created_at',[float('nan'),float('inf'),float('-inf')])
+def test_policy_rejects_nonfinite_creation_time(created_at):
+    with pytest.raises(ValueError,match='creation time must be finite'):
+        tpe.PolicyVersion('bad-time',1,(),created_at=created_at)
+
+@pytest.mark.parametrize('retention',[True,1.5,'4'])
+def test_incremental_evaluator_rejects_coerced_retention_horizon(retention):
+    policy=tpe.PolicyVersion('retention',1,())
+    with pytest.raises(TypeError,match='retention_horizon must be a nonnegative integer'):
+        tpe.IncrementalEvaluator(policy,retention_horizon=retention)
+
+@pytest.mark.parametrize('retention',[-1,-4])
+def test_incremental_evaluator_rejects_negative_retention_horizon(retention):
+    policy=tpe.PolicyVersion('retention',1,())
+    with pytest.raises(ValueError,match='retention_horizon must be nonnegative'):
+        tpe.IncrementalEvaluator(policy,retention_horizon=retention)
+
+def test_zero_retention_horizon_uses_required_monitor_history():
+    policy=tpe.PolicyVersion('retention',1,(
+        tpe.Rule('D',1,tpe.DENY,tpe.Selector(),
+                 tpe.Guard(seq_actions=('read','connect'),seq_horizon=3)),
+    ))
+    evaluator=tpe.IncrementalEvaluator(policy,retention_horizon=0)
+    assert evaluator.retention_horizon==tpe.policy_monitor_horizon(policy)==3

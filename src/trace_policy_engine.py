@@ -6,6 +6,7 @@ from itertools import product
 from collections.abc import Mapping, Sequence, Set as AbstractSet
 import hashlib
 import json
+import math
 
 ALLOW='ALLOW'; DENY='DENY'
 NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
@@ -198,7 +199,9 @@ class Event:
             raise TypeError('event id, action, resource class, and subject class must be strings')
         if isinstance(self.ts, bool) or not isinstance(self.ts, (int, float)):
             raise TypeError('event timestamp must be an integer or float')
-        if self.malicious is not None and not isinstance(self.malicious, int):
+        if isinstance(self.ts, float) and not math.isfinite(self.ts):
+            raise ValueError('event timestamp must be finite')
+        if self.malicious is not None and type(self.malicious) is not int:
             raise TypeError('event malicious label must be an integer or None')
         if self.attack_type is not None and not isinstance(self.attack_type, str):
             raise TypeError('event attack type must be a string or None')
@@ -441,6 +444,8 @@ class PolicyVersion:
             raise ValueError('policy version must be nonnegative')
         if isinstance(self.created_at, bool) or not isinstance(self.created_at, (int, float)):
             raise TypeError('policy creation time must be an integer or float')
+        if isinstance(self.created_at, float) and not math.isfinite(self.created_at):
+            raise ValueError('policy creation time must be finite')
         if not all(isinstance(rule, Rule) for rule in self.rules):
             raise TypeError('policy rules must contain Rule instances')
         ids=[r.rid for r in self.rules]
@@ -529,7 +534,14 @@ class IncrementalEvaluator:
             raise TypeError('initial_state must be a SystemState or None')
         self.policy=policy
         self.index=StaticIndex(policy)
-        self.retention_horizon=max(int(retention_horizon or policy_monitor_horizon(policy)), policy_monitor_horizon(policy))
+        required_horizon=policy_monitor_horizon(policy)
+        if retention_horizon is not None:
+            if isinstance(retention_horizon, bool) or not isinstance(retention_horizon, int):
+                raise TypeError('retention_horizon must be a nonnegative integer or None')
+            if retention_horizon < 0:
+                raise ValueError('retention_horizon must be nonnegative')
+        requested_horizon=required_horizon if retention_horizon is None else retention_horizon
+        self.retention_horizon=max(requested_horizon, required_horizon)
         self.trace: List[Event]=[]
         self.state=initial_state or SystemState()
         self.version_history=[policy.version]
