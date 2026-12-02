@@ -115,7 +115,7 @@ def main():
         "limitation": "finite hand-constructed policies, Boolean action traces up to length 4, and 12 initial states; no claim about all supported values or all policy semantics",
     }
     out = ROOT / "audit/G2_CUSTOM_INITIAL_STATE_AUDIT_2026-12-02.json"
-    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, indent=2))
     if mismatch_examples:
         raise SystemExit(2)
