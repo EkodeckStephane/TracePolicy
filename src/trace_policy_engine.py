@@ -11,6 +11,7 @@ ALLOW='ALLOW'; DENY='DENY'
 NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
 _COMPARISON_OPERATORS=frozenset({'==','!=','>','>=','<','<=','in','notin',
                                  'startswith','endswith','contains'})
+_COUNT_COMPARISON_OPERATORS=frozenset({'==','!=','>','>=','<','<='})
 
 
 class _FrozenList(Sequence):
@@ -309,7 +310,7 @@ class Guard:
                 raise TypeError(f'{name} must be a string or None')
         if self.count_op is not None and not isinstance(self.count_op, str):
             raise TypeError('count_op must be a string or None')
-        if self.count_op is not None and self.count_op not in _COMPARISON_OPERATORS:
+        if self.count_op is not None and self.count_op not in _COUNT_COMPARISON_OPERATORS:
             raise ValueError(f'unsupported count comparison operator: {self.count_op}')
         if self.count_threshold is not None and (isinstance(self.count_threshold, bool)
                 or not isinstance(self.count_threshold, int)):

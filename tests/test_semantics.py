@@ -207,6 +207,9 @@ def test_unsupported_guard_operators_are_rejected_at_construction():
         lambda: Guard(comparisons=(('action','approximately','read'),)),
         lambda: Guard(state_comparisons=(('event_count','matches',1),)),
         lambda: Guard(count_action='read',count_op='same-as'),
+        lambda: Guard(count_action='read',count_op='contains',count_threshold=1),
+        lambda: Guard(count_action='read',count_op='in',count_threshold=1),
+        lambda: Guard(count_action='read',count_op='startswith',count_threshold=1),
     ):
         try:
             build()
