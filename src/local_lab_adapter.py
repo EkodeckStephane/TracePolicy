@@ -1,5 +1,7 @@
 from __future__ import annotations
 import json
+import math
+from collections.abc import Mapping
 from pathlib import Path
 from trace_policy_engine import *
 
@@ -15,13 +17,61 @@ def classify_resource(path,status):
     return 'other'
 
 def load_gateway_events(path:Path, truth:dict):
+    if not isinstance(path, Path):
+        raise TypeError('path must be a pathlib.Path')
+    if not isinstance(truth, Mapping) or any(
+            not isinstance(sid, str) or not isinstance(item, Mapping)
+            for sid, item in truth.items()):
+        raise TypeError('truth must map string session IDs to mapping records')
     out=[]
-    for i,line in enumerate(path.read_text(errors='replace').splitlines()):
+    for i,line in enumerate(path.read_text(errors='strict').splitlines(), 1):
         if not line.strip(): continue
-        r=json.loads(line); sid=r.get('sid',''); y=int(truth.get(sid,{}).get('label',0)); typ=truth.get(sid,{}).get('scenario','unknown')
-        rc=classify_resource(r.get('path',''),r.get('status',0))
-        out.append(Event(sid or f'lab{i}',float(r.get('ts',i)),'http_request',rc,'remote_client',
-                         {'path':r.get('path',''),'status':int(r.get('status',0)),'sid':sid},y,typ))
+        try:
+            r=json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f'invalid gateway JSON at {path}:{i}') from exc
+        if not isinstance(r, Mapping):
+            raise TypeError(f'gateway record at {path}:{i} must be an object')
+        sid=r.get('sid','')
+        if not isinstance(sid, str):
+            raise TypeError(f'sid at {path}:{i} must be a string')
+        raw_ts=r.get('ts',i)
+        if isinstance(raw_ts, bool):
+            raise ValueError(f'timestamp at {path}:{i} must be a finite number')
+        try:
+            ts=float(raw_ts)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f'timestamp at {path}:{i} must be a finite number') from exc
+        if not math.isfinite(ts):
+            raise ValueError(f'timestamp at {path}:{i} must be a finite number')
+        raw_path=r.get('path','')
+        if not isinstance(raw_path, str):
+            raise TypeError(f'path at {path}:{i} must be a string')
+        raw_status=r.get('status',0)
+        if isinstance(raw_status, bool):
+            raise ValueError(f'HTTP status at {path}:{i} must be an integer')
+        try:
+            status=int(raw_status)
+            if float(raw_status) != status:
+                raise ValueError
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f'HTTP status at {path}:{i} must be an integer') from exc
+        label_record=truth.get(sid,{})
+        raw_label=label_record.get('label',0)
+        if isinstance(raw_label, bool):
+            raise ValueError(f'truth label for session {sid!r} must be 0 or 1')
+        try:
+            label=int(raw_label)
+            if float(raw_label) != label or label not in (0,1):
+                raise ValueError
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(f'truth label for session {sid!r} must be 0 or 1') from exc
+        typ=label_record.get('scenario','unknown')
+        if not isinstance(typ, str):
+            raise TypeError(f'truth scenario for session {sid!r} must be a string')
+        rc=classify_resource(raw_path,status)
+        out.append(Event(sid or f'lab{i}',ts,'http_request',rc,'remote_client',
+                         {'path':raw_path,'status':status,'sid':sid},label,typ))
     return out
 
 def lab_policy(version=1):
