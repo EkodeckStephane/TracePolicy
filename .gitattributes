@@ -5,6 +5,7 @@
 *.yaml text eol=lf
 *.json text eol=lf
 audit/independent_semantics_modelcheck_certificate_binding_2026-11-29.json -text
+audit/FINAL_Q1_GO_NO_GO_REPORT.md -text
 *.ps1 text eol=lf
 *.sh text eol=lf
 .gitattributes text eol=lf
