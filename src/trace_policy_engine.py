@@ -519,6 +519,10 @@ def policy_monitor_horizon(policy: PolicyVersion) -> int:
 class IncrementalEvaluator:
     """Version-bound streaming evaluator with deterministic state and finite monitor history."""
     def __init__(self, policy: PolicyVersion, initial_state: Optional[SystemState]=None, retention_horizon: Optional[int]=None):
+        if not isinstance(policy, PolicyVersion):
+            raise TypeError('policy must be a PolicyVersion')
+        if initial_state is not None and not isinstance(initial_state, SystemState):
+            raise TypeError('initial_state must be a SystemState or None')
         self.policy=policy
         self.index=StaticIndex(policy)
         self.retention_horizon=max(int(retention_horizon or policy_monitor_horizon(policy)), policy_monitor_horizon(policy))
@@ -528,24 +532,35 @@ class IncrementalEvaluator:
         self.discarded_positions=0
 
     def update_policy(self, policy: PolicyVersion):
+        if not isinstance(policy, PolicyVersion):
+            raise TypeError('policy must be a PolicyVersion')
+        if policy.pid != self.policy.pid:
+            raise ValueError('policy updates must preserve the policy identifier')
         if policy.version <= self.policy.version:
             raise ValueError('policy updates must create a strictly newer immutable version')
         required_horizon=policy_monitor_horizon(policy)
         if required_horizon>self.retention_horizon and self.discarded_positions:
             raise ValueError('cannot enlarge monitor horizon after history was discarded; '
                              'preconfigure sufficient retention or replay a full archived prefix')
+        new_index=StaticIndex(policy)
         self.policy=policy
-        self.index=StaticIndex(policy)
+        self.index=new_index
         self.retention_horizon=max(self.retention_horizon, required_horizon)
         self.version_history.append(policy.version)
 
     def push(self,e:Event)->EvalResult:
-        self.trace.append(e)
-        if len(self.trace)>self.retention_horizon:
-            self.discarded_positions+=len(self.trace)-self.retention_horizon
-            del self.trace[:-self.retention_horizon]
-        self.state=transition(self.state,e)
-        return self.index.eval(self.trace,state=self.state)
+        if not isinstance(e, Event):
+            raise TypeError('stream entries must be Event instances')
+        candidate_trace=[*self.trace,e]
+        discarded=max(0,len(candidate_trace)-self.retention_horizon)
+        if discarded:
+            candidate_trace=candidate_trace[discarded:]
+        candidate_state=transition(self.state,e)
+        result=self.index.eval(candidate_trace,state=candidate_state)
+        self.trace=candidate_trace
+        self.state=candidate_state
+        self.discarded_positions+=discarded
+        return result
 
 @dataclass
 class Explanation:

@@ -183,3 +183,37 @@ def test_history_expanding_update_with_sufficient_history(retention,push_before_
         assert inc.push(tr[i]).alert_class==tpe.reference_eval(tr[:i+1],new).alert_class
     assert inc.version_history==[1,2]
     assert inc.discarded_positions==0
+
+def test_incremental_update_rejects_policy_lineage_switch_atomically():
+    old,new,_=update_fixture();inc=tpe.IncrementalEvaluator(old)
+    inc.push(tpe.Event('prefix',0,'read','resource','user'))
+    before=(inc.policy,inc.index,list(inc.trace),inc.state,list(inc.version_history),
+            inc.retention_horizon,inc.discarded_positions)
+    unrelated=tpe.PolicyVersion('other-policy',new.version,new.rules)
+    with pytest.raises(ValueError,match='preserve the policy identifier'):
+        inc.update_policy(unrelated)
+    after=(inc.policy,inc.index,list(inc.trace),inc.state,list(inc.version_history),
+           inc.retention_horizon,inc.discarded_positions)
+    assert after==before
+
+def test_incremental_push_rejects_bad_events_without_mutation():
+    policy=tpe.PolicyVersion('stream',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    inc=tpe.IncrementalEvaluator(policy,retention_horizon=1)
+    inc.push(tpe.Event('first',0,'read','resource','user'))
+    before=(list(inc.trace),inc.state,inc.discarded_positions)
+    with pytest.raises(TypeError,match='Event instances'):
+        inc.push(None)
+    assert (list(inc.trace),inc.state,inc.discarded_positions)==before
+
+def test_incremental_push_evaluation_failure_is_atomic(monkeypatch):
+    policy=tpe.PolicyVersion('stream',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    inc=tpe.IncrementalEvaluator(policy,retention_horizon=1)
+    first=tpe.Event('first',0,'read','resource','user')
+    inc.push(first)
+    before=(list(inc.trace),inc.state,inc.discarded_positions)
+    def fail(*args,**kwargs):
+        raise RuntimeError('forced evaluation failure')
+    monkeypatch.setattr(inc.index,'eval',fail)
+    with pytest.raises(RuntimeError,match='forced evaluation failure'):
+        inc.push(tpe.Event('second',1,'write','resource','user'))
+    assert (list(inc.trace),inc.state,inc.discarded_positions)==before

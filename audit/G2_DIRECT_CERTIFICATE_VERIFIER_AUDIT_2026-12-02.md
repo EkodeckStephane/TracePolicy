@@ -30,6 +30,20 @@ No manuscript or scientific claim was changed: this is an implementation-integri
 
 G2 remains **NOT VERIFIED**. Remaining evidence is needed for malformed inputs throughout the public constructors and evaluator, update and adapter paths, nonempty/custom initial-state semantics, concrete-container compatibility for external callers, independent certificate validation across the entire declared domain, and the complete theorem-to-code traceability. The model checker has a stated empty-initial-state scope and cannot close those gaps.
 
+## Follow-up: update lineage and streaming failure atomicity
+
+A second audit of the incremental public API found that `update_policy()` accepted a higher-version policy with a different `pid`, while `version_history` records only integer versions. It also found that `push()` appended an unvalidated stream entry before transition/evaluation, so `push(None)` raised after corrupting the retained trace. A valid event could likewise leave partially advanced state if evaluation failed after the mutation.
+
+The follow-up candidate now requires an actual `PolicyVersion`, preserves the policy identifier across version updates, checks that stream entries are `Event` instances before processing, evaluates against prospective trace/state, and commits those values only after evaluation succeeds. Regression tests check rejection of cross-policy updates and ensure invalid events or forced evaluation errors leave trace, state, and discard counts unchanged.
+
+- Targeted explanation/update tests: **32 passed**.
+- Full suite: **76 passed, 1 skipped** (`pyarrow` unavailable).
+- Independent semantics model checker completed: 94,160 policy/trace pairs, 1,401,136 masks, 71,752 certificates, 188,320 incremental-prefix comparisons, and 948,160 selector-reduction masks; no assertion failed.
+- Frozen publication protocol v7: **103 files, zero mismatches**; `git diff --check` passed.
+- At the time this report was prepared, the follow-up changes awaited exact-commit remote CI. The preceding remotely verified revision was `5ab999cb1a3858c0e05f4bacf35e5dbd4b2d885b`, CI run `46862968446` passed.
+
+This follow-up remains bounded implementation evidence. It does not resolve the broader G2 gaps listed above or support a scientific novelty claim.
+
 ## Decision
 
 This correction resolves one narrow verifier-boundary defect locally. It is not sufficient to change G2's gate status or the overall NO-GO decision. The candidate requires exact-commit CI after the v6 snapshot is committed and pushed; remaining G2 subscopes still need separate audits.
