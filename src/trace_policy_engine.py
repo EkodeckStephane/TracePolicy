@@ -748,8 +748,20 @@ def explanation_unit_info(trace, policy, horizon=4, relevant_only=False):
     Selector reduction is safe only because current-event neutralization matches
     no selector. It changes the universe; report this explicitly if used.
     """
-    if not trace or horizon < 1:
+    if isinstance(trace, (str, bytes)) or not isinstance(trace, Sequence):
+        raise TypeError('trace must be a sequence of Event instances')
+    if not isinstance(policy, PolicyVersion):
+        raise TypeError('policy must be a PolicyVersion')
+    if not trace:
         raise ValueError('nonempty trace and positive horizon required')
+    if not all(isinstance(event, Event) for event in trace):
+        raise TypeError('trace must contain only Event instances')
+    if isinstance(horizon, bool) or not isinstance(horizon, int):
+        raise TypeError('horizon must be a positive integer')
+    if horizon < 1:
+        raise ValueError('nonempty trace and positive horizon required')
+    if not isinstance(relevant_only, bool):
+        raise TypeError('relevant_only must be a boolean')
     eps=list(range(max(0,len(trace)-horizon),len(trace)))
     rids=[r.rid for r in policy.rules if not relevant_only or r.selector.matches(trace[-1])]
     return eps,rids,[f'e:{i}' for i in eps]+[f'r:{r}' for r in rids]
@@ -770,10 +782,14 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
     one canonical policy evaluation. `max_units=18` is an explicit prototype
     safety bound; callers must use a different exact backend for larger universes.
     """
+    if isinstance(max_units, bool) or not isinstance(max_units, int):
+        raise TypeError('max_units must be a positive integer')
+    if max_units < 1:
+        raise ValueError('max_units must be positive')
+    event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
     factual=reference_eval(trace,policy)
     y=factual.alert_class
     if y==NOALERT: raise ValueError('Explanation requested for NoAlert')
-    event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
     n=len(units); checks=0
     if n>max_units:
         raise RuntimeError(f'bounded brute-force explainer unit limit exceeded: {n}>{max_units}')
@@ -811,10 +827,16 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
 
 def exact_sufficiency_of_selected(trace: Sequence[Event], policy: PolicyVersion, selected_units:Set[str],
                                   horizon:int=4, max_units:int=18, relevant_only:bool=False):
-    factual=reference_eval(trace,policy); y=factual.alert_class
+    if isinstance(max_units, bool) or not isinstance(max_units, int):
+        raise TypeError('max_units must be a positive integer')
+    if max_units < 1:
+        raise ValueError('max_units must be positive')
     event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
+    if not isinstance(selected_units, AbstractSet) or not all(isinstance(unit, str) for unit in selected_units):
+        raise TypeError('selected_units must be a set of unit-name strings')
     if selected_units-set(units):
         raise ValueError('selected units outside explanatory domain')
+    factual=reference_eval(trace,policy); y=factual.alert_class
     core={i for i,u in enumerate(units) if u in selected_units}
     n=len(units)
     if n>max_units: return None

@@ -21,7 +21,8 @@ jobs:
       - run: python audit/G2_CUSTOM_INITIAL_STATE_AUDIT_2026-12-02.py
       - run: python audit/G2_POLICY_CSV_ROUNDTRIP_AUDIT_2026-12-02.py
       - run: python audit/G2_INPUT_SCHEMA_AUDIT_2026-12-02.py
-      - run: python scripts/verify_frozen_protocol_v11.py
+      - run: python audit/G2_EXPLANATION_INPUT_AUDIT_2026-12-02.py
+      - run: python scripts/verify_frozen_protocol_v12.py
       - run: python scripts/verify_revision_evidence.py
       - run: python audit/verify_lime_sensitivity_reproduction.py
       - run: python experiments/revision_joint_ablation.py
@@ -32,6 +33,6 @@ jobs:
       - run: python experiments/verify_policy_differential.py
       - run: python experiments/revision_policy_differential_full_cohort_v2.py
       - run: python experiments/verify_policy_differential_full_cohort_v2.py
-      - run: python scripts/verify_frozen_protocol_v11.py
+      - run: python scripts/verify_frozen_protocol_v12.py
       - run: python experiments/revision_generic_axp_baseline.py
       - run: python results/revision/distributed_live_vps_campaign_20261012/run07/verify_campaign.py

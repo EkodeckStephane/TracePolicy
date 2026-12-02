@@ -308,3 +308,59 @@ def test_zero_retention_horizon_uses_required_monitor_history():
     ))
     evaluator=tpe.IncrementalEvaluator(policy,retention_horizon=0)
     assert evaluator.retention_horizon==tpe.policy_monitor_horizon(policy)==3
+
+@pytest.mark.parametrize('horizon',[True,1.5,'2'])
+def test_explanation_domain_rejects_noninteger_horizon(horizon):
+    trace=[tpe.Event('e',0,'read','file','user')]
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    with pytest.raises(TypeError,match='horizon must be a positive integer'):
+        tpe.explanation_unit_info(trace,policy,horizon=horizon)
+
+@pytest.mark.parametrize('horizon',[0,-1])
+def test_explanation_domain_rejects_nonpositive_horizon(horizon):
+    trace=[tpe.Event('e',0,'read','file','user')]
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    with pytest.raises(ValueError,match='positive horizon required'):
+        tpe.explanation_unit_info(trace,policy,horizon=horizon)
+
+@pytest.mark.parametrize('relevant_only',[1,0,None,'false'])
+def test_explanation_domain_requires_boolean_relevance_option(relevant_only):
+    trace=[tpe.Event('e',0,'read','file','user')]
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    with pytest.raises(TypeError,match='relevant_only must be a boolean'):
+        tpe.explanation_unit_info(trace,policy,relevant_only=relevant_only)
+
+@pytest.mark.parametrize('trace',[None,'event',[None]])
+def test_explanation_domain_rejects_non_event_sequences(trace):
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    with pytest.raises(TypeError,match='trace must'):
+        tpe.explanation_unit_info(trace,policy)
+
+def test_explanation_domain_requires_policy_version():
+    trace=[tpe.Event('e',0,'read','file','user')]
+    with pytest.raises(TypeError,match='policy must be a PolicyVersion'):
+        tpe.explanation_unit_info(trace,None)
+
+@pytest.mark.parametrize('max_units',[True,1.5,'18'])
+def test_explainers_reject_coerced_max_units(max_units):
+    trace=[tpe.Event('e',0,'read','file','user')]
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    with pytest.raises(TypeError,match='max_units must be a positive integer'):
+        tpe.min_explain_bruteforce(trace,policy,max_units=max_units)
+    with pytest.raises(TypeError,match='max_units must be a positive integer'):
+        tpe.exact_sufficiency_of_selected(trace,policy,set(),max_units=max_units)
+
+@pytest.mark.parametrize('max_units',[0,-1])
+def test_explainers_reject_nonpositive_max_units(max_units):
+    trace=[tpe.Event('e',0,'read','file','user')]
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    with pytest.raises(ValueError,match='max_units must be positive'):
+        tpe.min_explain_bruteforce(trace,policy,max_units=max_units)
+    with pytest.raises(ValueError,match='max_units must be positive'):
+        tpe.exact_sufficiency_of_selected(trace,policy,set(),max_units=max_units)
+
+def test_sufficiency_rejects_nonset_unit_selection():
+    trace=[tpe.Event('e',0,'read','file','user')]
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    with pytest.raises(TypeError,match='selected_units must be a set'):
+        tpe.exact_sufficiency_of_selected(trace,policy,['r:D'])

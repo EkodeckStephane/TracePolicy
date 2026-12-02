@@ -1,0 +1,109 @@
+{
+  "cases_checked": 20,
+  "date": "2026-12-02",
+  "malformed_inputs_rejected": 19,
+  "outcomes": [
+    {
+      "case": "horizon_boolean",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "horizon_fractional",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "horizon_string",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "horizon_nonpositive_0",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "horizon_nonpositive_-1",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "relevant_only_one",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "relevant_only_zero",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "relevant_only_none",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "relevant_only_text",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "trace_none",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "trace_text",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "trace_bad_member",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "policy_wrong_type",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "max_units_boolean",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "max_units_fractional",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "max_units_string",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "case": "max_units_nonpositive_0",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "max_units_nonpositive_-1",
+      "exception": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "selected_units_not_a_set",
+      "exception": "TypeError",
+      "rejected": true
+    },
+    {
+      "accepted": true,
+      "case": "valid_controls_preserved"
+    }
+  ],
+  "scientific_gate_effect": "bounded G2 API validation evidence; G2 remains open",
+  "scope": "explanation_unit_info, min_explain_bruteforce, and exact_sufficiency_of_selected public controls",
+  "valid_cases_preserved": 1
+}
