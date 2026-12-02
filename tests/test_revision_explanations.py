@@ -217,3 +217,19 @@ def test_incremental_push_evaluation_failure_is_atomic(monkeypatch):
     with pytest.raises(RuntimeError,match='forced evaluation failure'):
         inc.push(tpe.Event('second',1,'write','resource','user'))
     assert (list(inc.trace),inc.state,inc.discarded_positions)==before
+
+@pytest.mark.parametrize('bad_actions',["read",b'read',{'read'},None])
+def test_sequence_guard_rejects_non_sequence_or_string_action_domains(bad_actions):
+    with pytest.raises(TypeError,match='seq_actions must be a sequence'):
+        tpe.Guard(seq_actions=bad_actions)
+
+@pytest.mark.parametrize('field',['seen_horizon','count_horizon','seq_horizon'])
+def test_guard_horizons_reject_negative_values(field):
+    with pytest.raises(ValueError,match=f'{field} must be nonnegative'):
+        tpe.Guard(**{field:-1})
+
+def test_sequence_guard_snapshots_an_ordered_sequence():
+    actions=['read','connect']
+    guard=tpe.Guard(seq_actions=actions)
+    actions.reverse()
+    assert guard.seq_actions==('read','connect')

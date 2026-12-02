@@ -319,6 +319,10 @@ class Guard:
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int):
                 raise TypeError(f'{name} must be an integer')
+            if value < 0:
+                raise ValueError(f'{name} must be nonnegative')
+        if isinstance(self.seq_actions, (str, bytes)) or not isinstance(self.seq_actions, Sequence):
+            raise TypeError('seq_actions must be a sequence of action strings, not a string')
         seq_actions = tuple(self.seq_actions)
         if not all(isinstance(action, str) for action in seq_actions):
             raise TypeError('seq_actions must contain strings')
