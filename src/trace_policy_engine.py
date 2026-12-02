@@ -602,14 +602,43 @@ class Explanation:
         return explanation
 
 
+def _validated_explanation(explanation: Any) -> Optional[Explanation]:
+    """Return a schema-validated certificate, including directly built instances.
+
+    ``Explanation`` is a public dataclass, so callers can bypass ``from_dict``.
+    Route both decoded and directly constructed objects through the same strict
+    field checks before any set operations or semantic replay.
+    """
+    if not isinstance(explanation, Explanation):
+        return None
+    try:
+        payload={
+            'target_class': explanation.target_class,
+            'event_positions': explanation.event_positions,
+            'rule_ids': explanation.rule_ids,
+            'witnesses': explanation.witnesses,
+            'unit_count': explanation.unit_count,
+            'checks': explanation.checks,
+            'policy_version': explanation.policy_version,
+            'policy_content_sha256': explanation.policy_content_sha256,
+            'context_sha256': explanation.context_sha256,
+        }
+        return Explanation.from_dict(payload)
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
 def verify_explanation_binding(explanation: Explanation, trace: Sequence[Event], policy: PolicyVersion,
                                horizon: int=4, relevant_only: bool=False) -> bool:
     """Check a reloaded certificate against the exact trace, domain, and policy content."""
+    explanation=_validated_explanation(explanation)
+    if explanation is None or not isinstance(policy, PolicyVersion):
+        return False
     if explanation.policy_version != policy.version:
         return False
     try:
         event_positions,rule_ids,_=explanation_unit_info(trace,policy,horizon,relevant_only)
-    except (TypeError,ValueError):
+    except (TypeError,ValueError,AttributeError,IndexError):
         return False
     if not set(explanation.event_positions).issubset(event_positions):
         return False
@@ -627,35 +656,41 @@ def verify_explanation_certificate(explanation: Explanation, trace: Sequence[Eve
     This validator checks semantics using the reference evaluator. Independent
     implementation evidence is supplied separately by the model checker.
     """
+    explanation=_validated_explanation(explanation)
+    if explanation is None or not isinstance(policy, PolicyVersion):
+        return False
     if not verify_explanation_binding(explanation,trace,policy,horizon,relevant_only):
         return False
     try:
         event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
-    except (TypeError,ValueError):
+    except (TypeError,ValueError,AttributeError,IndexError):
         return False
     if (len(set(explanation.event_positions))!=len(explanation.event_positions)
             or len(set(explanation.rule_ids))!=len(explanation.rule_ids)
             or explanation.unit_count!=len(units)
             or explanation.checks<0):
         return False
-    if explanation.target_class!=reference_eval(trace,policy).alert_class or explanation.target_class==NOALERT:
-        return False
-    core={f'e:{i}' for i in explanation.event_positions}
-    core.update(f'r:{rid}' for rid in explanation.rule_ids)
-    if not exact_sufficiency_of_selected(trace,policy,core,horizon,max_units,relevant_only):
-        return False
-    if set(explanation.witnesses)!=core:
-        return False
-    unit_index={unit:i for i,unit in enumerate(units)}
-    for released,assignment in explanation.witnesses.items():
-        if set(assignment)!=set(units) or any(bit not in (0,1) for bit in assignment.values()):
+    try:
+        if explanation.target_class!=reference_eval(trace,policy).alert_class or explanation.target_class==NOALERT:
             return False
-        if assignment[released]!=0 or any(assignment[unit]!=1 for unit in core-{released}):
+        core={f'e:{i}' for i in explanation.event_positions}
+        core.update(f'r:{rid}' for rid in explanation.rule_ids)
+        if not exact_sufficiency_of_selected(trace,policy,core,horizon,max_units,relevant_only):
             return False
-        bits=tuple(int(assignment[unit]) for unit in units)
-        if _class_under_mask(trace,policy,event_positions,rule_ids,bits)==explanation.target_class:
+        if set(explanation.witnesses)!=core:
             return False
-    return True
+        for released,assignment in explanation.witnesses.items():
+            if set(assignment)!=set(units) or any(type(bit) is not int or bit not in (0,1)
+                                                   for bit in assignment.values()):
+                return False
+            if assignment[released]!=0 or any(assignment[unit]!=1 for unit in core-{released}):
+                return False
+            bits=tuple(assignment[unit] for unit in units)
+            if _class_under_mask(trace,policy,event_positions,rule_ids,bits)==explanation.target_class:
+                return False
+        return True
+    except (TypeError,ValueError,KeyError,AttributeError,IndexError,OverflowError):
+        return False
 
 
 def _neutralized_trace(trace: Sequence[Event], keep_event_positions:Set[int]) -> List[Event]:

@@ -1,6 +1,6 @@
 import sys
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 import itertools
 import pytest
@@ -136,6 +136,21 @@ def test_reloaded_explanation_binds_context_and_replays_witnesses_independently(
     string_position['event_positions']=[str(i) for i in string_position['event_positions']]
     with pytest.raises(ValueError,match='event_positions'):
         tpe.Explanation.from_dict(string_position)
+
+def test_public_verifiers_fail_closed_for_directly_constructed_malformed_certificates():
+    _,tr,policy,horizon=next(case for case in controlled_cases() if case[0]=='distractors')
+    valid=tpe.min_explain_bruteforce(tr,policy,horizon)
+    malformed=(
+        None,
+        replace(valid,event_positions=({'not':'an index'},)),
+        replace(valid,event_positions=(True,)),
+        replace(valid,rule_ids=([],)),
+        replace(valid,unit_count=True),
+        replace(valid,witnesses={next(iter(valid.witnesses)):{'e:0':True}}),
+    )
+    for certificate in malformed:
+        assert not tpe.verify_explanation_binding(certificate,tr,policy,horizon)
+        assert not tpe.verify_explanation_certificate(certificate,tr,policy,horizon)
 
 def test_policy_and_rule_identifiers_match_strict_certificate_schema():
     with pytest.raises(TypeError,match='nonempty string'):
