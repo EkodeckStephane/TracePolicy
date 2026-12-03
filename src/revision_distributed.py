@@ -210,11 +210,12 @@ class JournalCoordinator:
     def checkpoint(self, path):
         fingerprints = {str(v): hashlib.sha256(canonical(asdict(p)).encode()).hexdigest()
                         for v, p in self.policies.items()}
-        value = dict(schema=1, sources=self.sources, schedule=self.schedule,
+        value = dict(schema=2, sources=self.sources, schedule=self.schedule,
                      max_lateness_s=self.max_lateness_s,
                      policies=fingerprints, records=list(self.records.values()),
                      watermarks=self.watermarks, closed=sorted(self.closed),
                      duplicates=self.duplicates, errors=self.errors)
+        value['sha256'] = hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(path.suffix + '.tmp')
@@ -223,20 +224,79 @@ class JournalCoordinator:
 
     @classmethod
     def restore(cls, path, policies):
-        value = json.loads(Path(path).read_text(encoding='utf-8'))
-        coord = cls(value['sources'], policies, value['schedule'],
-                    value.get('max_lateness_s'))
-        fingerprints = {str(v): hashlib.sha256(canonical(asdict(p)).encode()).hexdigest()
-                        for v, p in policies.items()}
-        if value['schema'] != 1 or value['policies'] != fingerprints:
+        try:
+            value = json.loads(Path(path).read_text(encoding='utf-8'))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise IngestionError('checkpoint is unreadable or invalid JSON') from exc
+        if not isinstance(value, dict):
+            raise IngestionError('checkpoint fields do not match schema 2')
+        if type(value.get('schema')) is not int or value['schema'] != 2:
+            raise IngestionError('unsupported checkpoint schema')
+        expected_fields = {'schema', 'sources', 'schedule', 'max_lateness_s', 'policies',
+                           'records', 'watermarks', 'closed', 'duplicates', 'errors', 'sha256'}
+        if set(value) != expected_fields:
+            raise IngestionError('checkpoint fields do not match schema 2')
+        checksum = value.get('sha256')
+        payload = {key: item for key, item in value.items() if key != 'sha256'}
+        try:
+            expected_checksum = hashlib.sha256(canonical(payload).encode('utf-8')).hexdigest()
+        except (TypeError, ValueError) as exc:
+            raise IngestionError('checkpoint contains non-canonical values') from exc
+        if not isinstance(checksum, str) or expected_checksum != checksum:
+            raise IngestionError('checkpoint integrity checksum mismatch')
+        if (not isinstance(value['sources'], list)
+                or not isinstance(value['schedule'], list)
+                or not isinstance(value['policies'], dict)
+                or not isinstance(value['records'], list)
+                or not isinstance(value['watermarks'], dict)
+                or not isinstance(value['closed'], list)
+                or type(value['duplicates']) is not int or value['duplicates'] < 0
+                or not isinstance(value['errors'], list)
+                or any(not isinstance(source, str) for source in value['sources'])
+                or len(set(value['sources'])) != len(value['sources'])
+                or any(not isinstance(error, str) for error in value['errors'])):
+            raise IngestionError('checkpoint contains malformed state fields')
+        if (any(not isinstance(row, dict) or set(row) != {'source', 'source_seq', 'trace_id',
+                                                         'policy_version', 'event'}
+                or not isinstance(row.get('event'), dict) for row in value['records'])
+                or set(value['watermarks']) != set(value['sources'])
+                or any(not isinstance(marks, list)
+                       or any(not isinstance(mark, list) or len(mark) != 2 for mark in marks)
+                       for marks in value['watermarks'].values())
+                or any(not isinstance(source, str) for source in value['closed'])
+                or len(set(value['closed'])) != len(value['closed'])):
+            raise IngestionError('checkpoint contains malformed records or source state')
+        try:
+            coord = cls(value['sources'], policies, value['schedule'],
+                        value['max_lateness_s'])
+            fingerprints = {str(v): hashlib.sha256(canonical(asdict(p)).encode()).hexdigest()
+                            for v, p in policies.items()}
+        except (TypeError, ValueError, KeyError, OverflowError) as exc:
+            raise IngestionError('checkpoint coordinator configuration is invalid') from exc
+        if value['policies'] != fingerprints:
             raise IngestionError('checkpoint schema or immutable policies mismatch')
+        if not set(value['closed']).issubset(coord.sources):
+            raise IngestionError('checkpoint contains an unknown closed source')
         # Restore factual records first, then completeness fences; replay exactly.
-        for r in value['records']:
-            coord.record(Observation(r['source'], r['source_seq'], r['trace_id'],
-                                     r['policy_version'], Event(**r['event'])))
-        for source, marks in value['watermarks'].items():
-            for ts, seq in marks:
-                coord.watermark(source, ts, seq)
+        try:
+            seen_ids = set()
+            seen_slots = set()
+            for r in value['records']:
+                event = Event(**r['event'])
+                observation = Observation(r['source'], r['source_seq'], r['trace_id'],
+                                          r['policy_version'], event)
+                if event.eid in seen_ids or (r['source'], r['source_seq']) in seen_slots:
+                    raise IngestionError('checkpoint contains duplicate record identities')
+                seen_ids.add(event.eid)
+                seen_slots.add((r['source'], r['source_seq']))
+                coord.record(observation)
+            for source, marks in value['watermarks'].items():
+                for ts, seq in marks:
+                    coord.watermark(source, ts, seq)
+        except IngestionError:
+            raise
+        except (TypeError, ValueError, KeyError, OverflowError) as exc:
+            raise IngestionError('checkpoint records or watermarks are invalid') from exc
         coord.closed = set(value['closed'])
         coord.duplicates = value['duplicates']
         coord.errors = value['errors']

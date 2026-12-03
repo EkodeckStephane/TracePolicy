@@ -1,4 +1,6 @@
 import sys
+import hashlib
+import json
 from pathlib import Path
 import pytest
 
@@ -113,6 +115,58 @@ def test_checkpoint_replay_and_idempotent_delivery(tmp_path):
     altered = policies(); altered[2] = PolicyVersion('lab', 2, (Rule('other', 0, ALLOW, Selector()),))
     with pytest.raises(IngestionError, match='immutable policies'):
         JournalCoordinator.restore(checkpoint, altered)
+
+
+def _rewrite_checkpoint(checkpoint, mutate, *, resign=True):
+    value = json.loads(checkpoint.read_text(encoding='utf-8'))
+    mutate(value)
+    if resign:
+        payload = {key: item for key, item in value.items() if key != 'sha256'}
+        value['sha256'] = hashlib.sha256(
+            revision_distributed.canonical(payload).encode('utf-8')).hexdigest()
+    checkpoint.write_text(revision_distributed.canonical(value), encoding='utf-8')
+
+
+def test_checkpoint_restore_rejects_truncation_and_checksum_corruption(tmp_path):
+    coord = JournalCoordinator(['A', 'B'], policies(), [(0, 1)])
+    checkpoint = tmp_path / 'checkpoint.json'
+    coord.checkpoint(checkpoint)
+    checkpoint.write_text('{"schema":', encoding='utf-8')
+    with pytest.raises(IngestionError, match='unreadable or invalid JSON'):
+        JournalCoordinator.restore(checkpoint, policies())
+
+    coord.checkpoint(checkpoint)
+    _rewrite_checkpoint(checkpoint, lambda value: value.update(duplicates=1), resign=False)
+    with pytest.raises(IngestionError, match='checksum mismatch'):
+        JournalCoordinator.restore(checkpoint, policies())
+
+
+def test_checkpoint_restore_rejects_legacy_schema_without_integrity_digest(tmp_path):
+    coord = JournalCoordinator(['A', 'B'], policies(), [(0, 1)])
+    checkpoint = tmp_path / 'checkpoint.json'
+    coord.checkpoint(checkpoint)
+    value = json.loads(checkpoint.read_text(encoding='utf-8'))
+    value['schema'] = 1
+    value.pop('sha256')
+    checkpoint.write_text(revision_distributed.canonical(value), encoding='utf-8')
+    with pytest.raises(IngestionError, match='unsupported checkpoint schema'):
+        JournalCoordinator.restore(checkpoint, policies())
+
+
+@pytest.mark.parametrize(('mutate', 'message'), [
+    (lambda value: value.update(schema=99), 'unsupported checkpoint schema'),
+    (lambda value: value.update(records=[{'source': 'A'}]), 'malformed records'),
+    (lambda value: value.update(watermarks={'A': [], 'B': [], 'extra': []}),
+     'malformed records'),
+    (lambda value: value.update(closed=['unknown']), 'unknown closed source'),
+])
+def test_checkpoint_restore_rejects_resigned_invalid_state(tmp_path, mutate, message):
+    coord = JournalCoordinator(['A', 'B'], policies(), [(0, 1)])
+    checkpoint = tmp_path / 'checkpoint.json'
+    coord.checkpoint(checkpoint)
+    _rewrite_checkpoint(checkpoint, mutate)
+    with pytest.raises(IngestionError, match=message):
+        JournalCoordinator.restore(checkpoint, policies())
 
 
 @pytest.mark.parametrize('sources', ['AB', ['A', 1], ['']])
