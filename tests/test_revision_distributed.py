@@ -5,6 +5,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from trace_policy_engine import Event, Rule, Selector, Guard, PolicyVersion, ALLOW, DENY, reference_eval
 from revision_distributed import JournalCoordinator, Observation, IngestionError
+import revision_distributed
 
 
 def policies():
@@ -163,3 +164,44 @@ def test_watermark_rejects_invalid_source_time_or_sequence(args):
     with pytest.raises(IngestionError, match='watermark'):
         coord.watermark(*args)
     assert coord.watermarks['A'] == []
+
+
+def test_record_rolls_back_when_replay_evaluation_raises(monkeypatch):
+    coord = JournalCoordinator(['A'], policies(), [(0, 1)])
+    coord.watermark('A', 1, 1)
+    event = Event('e', 1, 'read', 'lab', 'user')
+    def fail(*args):
+        raise RuntimeError('injected replay failure')
+    monkeypatch.setattr(revision_distributed, 'reference_eval', fail)
+    with pytest.raises(RuntimeError, match='injected'):
+        coord.record(Observation('A', 1, 'x', 1, event))
+    assert coord.records == {}
+    assert coord.slots == {}
+    assert coord.prefixes == {}
+    assert coord.decisions == []
+    assert coord.committed_ids == set()
+    assert coord.cutoff == float('-inf')
+
+
+def test_watermark_replay_is_atomic_after_partial_calculation(monkeypatch):
+    coord = JournalCoordinator(['A'], policies(), [(0, 1)])
+    coord.record(Observation('A', 1, 'x', 1, Event('e1', 1, 'read', 'lab', 'user')))
+    coord.record(Observation('A', 2, 'x', 1, Event('e2', 2, 'read', 'lab', 'user')))
+    original = revision_distributed.reference_eval
+    calls = 0
+    def fail_second(*args):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError('injected second replay failure')
+        return original(*args)
+    monkeypatch.setattr(revision_distributed, 'reference_eval', fail_second)
+    with pytest.raises(RuntimeError, match='second replay'):
+        coord.watermark('A', 2, 2)
+    assert coord.watermarks['A'] == []
+    assert coord.prefixes == {}
+    assert coord.decisions == []
+    assert coord.committed_ids == set()
+    assert coord.cutoff == float('-inf')
+    assert set(coord.records) == {'e1', 'e2'}
+    assert calls == 2

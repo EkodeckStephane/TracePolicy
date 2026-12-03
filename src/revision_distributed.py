@@ -138,7 +138,12 @@ class JournalCoordinator:
             self._fail('new event arrived behind the committed watermark')
         self.records[o.event.eid] = payload
         self.slots[(o.source, o.source_seq)] = o.event.eid
-        self._flush()
+        try:
+            self._flush()
+        except Exception:
+            self.records.pop(o.event.eid, None)
+            self.slots.pop((o.source, o.source_seq), None)
+            raise
         return 'accepted'
 
     def watermark(self, source, event_time, through_seq):
@@ -149,8 +154,12 @@ class JournalCoordinator:
         fences = self.watermarks[source]
         if fences and (event_time < fences[-1][0] or through_seq < fences[-1][1]):
             self._fail('watermark time/sequence must not decrease')
-        fences.append((float(event_time), int(through_seq)))
-        self._flush()
+        fences.append((float(event_time), through_seq))
+        try:
+            self._flush()
+        except Exception:
+            fences.pop()
+            raise
 
     def close(self, source):
         if not isinstance(source, str) or source not in self.sources:
@@ -166,15 +175,22 @@ class JournalCoordinator:
         limit = min(self._effective_watermark(s) for s in self.sources)
         pending = [r for eid, r in self.records.items()
                    if eid not in self.committed_ids and r['event']['ts'] <= limit]
+        next_prefixes = {scope: list(prefix) for scope, prefix in self.prefixes.items()}
+        next_decisions = []
+        next_committed = set()
         for record in sorted(pending, key=lambda r: (r['event']['ts'], r['event']['eid'])):
             e = Event(**record['event'])
-            prefix = self.prefixes.setdefault(record['trace_id'], [])
+            prefix = next_prefixes.setdefault(record['trace_id'], [])
             prefix.append(e)
             result = reference_eval(prefix, self.policies[record['policy_version']])
-            self.decisions.append(dict(event_id=e.eid, trace_id=record['trace_id'],
+            next_decisions.append(dict(event_id=e.eid, trace_id=record['trace_id'],
                                        policy_version=record['policy_version'],
                                        alert_class=result.alert_class, top=list(result.top)))
-            self.committed_ids.add(e.eid)
+            next_committed.add(e.eid)
+        # Publish staged replay state only after every decision in the prefix succeeds.
+        self.prefixes = next_prefixes
+        self.decisions.extend(next_decisions)
+        self.committed_ids.update(next_committed)
         self.cutoff = max(self.cutoff, limit)
 
     def summary(self):
