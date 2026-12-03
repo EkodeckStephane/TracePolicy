@@ -230,20 +230,24 @@ class JournalCoordinator:
             raise IngestionError('checkpoint is unreadable or invalid JSON') from exc
         if not isinstance(value, dict):
             raise IngestionError('checkpoint fields do not match schema 2')
-        if type(value.get('schema')) is not int or value['schema'] != 2:
+        schema = value.get('schema')
+        if type(schema) is not int or schema not in (1, 2):
             raise IngestionError('unsupported checkpoint schema')
         expected_fields = {'schema', 'sources', 'schedule', 'max_lateness_s', 'policies',
-                           'records', 'watermarks', 'closed', 'duplicates', 'errors', 'sha256'}
+                           'records', 'watermarks', 'closed', 'duplicates', 'errors'}
+        if schema == 2:
+            expected_fields.add('sha256')
         if set(value) != expected_fields:
-            raise IngestionError('checkpoint fields do not match schema 2')
-        checksum = value.get('sha256')
-        payload = {key: item for key, item in value.items() if key != 'sha256'}
-        try:
-            expected_checksum = hashlib.sha256(canonical(payload).encode('utf-8')).hexdigest()
-        except (TypeError, ValueError) as exc:
-            raise IngestionError('checkpoint contains non-canonical values') from exc
-        if not isinstance(checksum, str) or expected_checksum != checksum:
-            raise IngestionError('checkpoint integrity checksum mismatch')
+            raise IngestionError(f'checkpoint fields do not match schema {schema}')
+        if schema == 2:
+            checksum = value.get('sha256')
+            payload = {key: item for key, item in value.items() if key != 'sha256'}
+            try:
+                expected_checksum = hashlib.sha256(canonical(payload).encode('utf-8')).hexdigest()
+            except (TypeError, ValueError) as exc:
+                raise IngestionError('checkpoint contains non-canonical values') from exc
+            if not isinstance(checksum, str) or expected_checksum != checksum:
+                raise IngestionError('checkpoint integrity checksum mismatch')
         if (not isinstance(value['sources'], list)
                 or not isinstance(value['schedule'], list)
                 or not isinstance(value['policies'], dict)

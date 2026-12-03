@@ -141,16 +141,22 @@ def test_checkpoint_restore_rejects_truncation_and_checksum_corruption(tmp_path)
         JournalCoordinator.restore(checkpoint, policies())
 
 
-def test_checkpoint_restore_rejects_legacy_schema_without_integrity_digest(tmp_path):
+def test_legacy_checkpoint_restores_and_rewrites_as_schema_two(tmp_path):
     coord = JournalCoordinator(['A', 'B'], policies(), [(0, 1)])
+    r, _, _ = observations()
+    coord.record(r)
     checkpoint = tmp_path / 'checkpoint.json'
     coord.checkpoint(checkpoint)
     value = json.loads(checkpoint.read_text(encoding='utf-8'))
     value['schema'] = 1
     value.pop('sha256')
     checkpoint.write_text(revision_distributed.canonical(value), encoding='utf-8')
-    with pytest.raises(IngestionError, match='unsupported checkpoint schema'):
-        JournalCoordinator.restore(checkpoint, policies())
+    restored = JournalCoordinator.restore(checkpoint, policies())
+    assert restored.summary()['observed'] == 1
+    restored.checkpoint(checkpoint)
+    migrated = json.loads(checkpoint.read_text(encoding='utf-8'))
+    assert migrated['schema'] == 2
+    assert isinstance(migrated['sha256'], str)
 
 
 @pytest.mark.parametrize(('mutate', 'message'), [
