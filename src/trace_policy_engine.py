@@ -232,6 +232,10 @@ def transition(state: SystemState, event: Event) -> SystemState:
     add state values before evaluation, but they must do so deterministically and record
     that transition function in their protocol.
     """
+    if not isinstance(state, SystemState):
+        raise TypeError('state must be a SystemState')
+    if not isinstance(event, Event):
+        raise TypeError('event must be an Event')
     if event.action == '__STUTTER__':
         return state
     v = dict(state.values)
@@ -244,7 +248,13 @@ def transition(state: SystemState, event: Event) -> SystemState:
 
 
 def derive_state(trace: Sequence[Event], initial: Optional[SystemState]=None) -> SystemState:
-    s = initial or SystemState()
+    if isinstance(trace, (str, bytes)) or not isinstance(trace, Sequence):
+        raise TypeError('trace must be a sequence of Event instances')
+    if not all(isinstance(event, Event) for event in trace):
+        raise TypeError('trace must contain only Event instances')
+    if initial is not None and not isinstance(initial, SystemState):
+        raise TypeError('initial must be a SystemState or None')
+    s = initial if initial is not None else SystemState()
     for e in trace:
         s = transition(s, e)
     return s
@@ -465,8 +475,20 @@ class EvalResult:
 
 def classify_from_rules(trace: Sequence[Event], rules: Sequence[Rule],
                         state: Optional[SystemState]=None, policy_version:int=0) -> EvalResult:
+    if isinstance(trace, (str, bytes)) or not isinstance(trace, Sequence):
+        raise TypeError('trace must be a sequence of Event instances')
+    if not all(isinstance(event, Event) for event in trace):
+        raise TypeError('trace must contain only Event instances')
+    if isinstance(rules, (str, bytes)) or not isinstance(rules, Sequence):
+        raise TypeError('rules must be a sequence of Rule instances')
+    if not all(isinstance(rule, Rule) for rule in rules):
+        raise TypeError('rules must contain only Rule instances')
+    if state is not None and not isinstance(state, SystemState):
+        raise TypeError('state must be a SystemState or None')
+    if isinstance(policy_version, bool) or not isinstance(policy_version, int) or policy_version < 0:
+        raise TypeError('policy_version must be a nonnegative integer')
     app=[]; checks=0
-    state=state or derive_state(trace)
+    state=state if state is not None else derive_state(trace)
     for r in rules:
         checks += 1
         if trace and r.selector.matches(trace[-1]) and r.guard.eval(trace,state):
@@ -484,12 +506,21 @@ def classify_from_rules(trace: Sequence[Event], rules: Sequence[Rule],
 
 def reference_eval(trace: Sequence[Event], policy: PolicyVersion, enabled: Optional[Set[str]]=None,
                    state: Optional[SystemState]=None) -> EvalResult:
+    if not isinstance(policy, PolicyVersion):
+        raise TypeError('policy must be a PolicyVersion')
+    if enabled is not None and (not isinstance(enabled, AbstractSet)
+                                or not all(isinstance(rid, str) for rid in enabled)):
+        raise TypeError('enabled must be a set of rule-id strings or None')
+    if state is not None and not isinstance(state, SystemState):
+        raise TypeError('state must be a SystemState or None')
     rules=policy.rules if enabled is None else tuple(r for r in policy.rules if r.rid in enabled)
     return classify_from_rules(trace,rules,state=state,policy_version=policy.version)
 
 class StaticIndex:
     """Sound superset selector index. Every candidate's full guard is re-evaluated."""
     def __init__(self, policy: PolicyVersion):
+        if not isinstance(policy, PolicyVersion):
+            raise TypeError('policy must be a PolicyVersion')
         self.policy=policy
         self.buckets=defaultdict(list)
         for r in policy.rules:
@@ -497,6 +528,11 @@ class StaticIndex:
             self.buckets[key].append(r)
 
     def candidates(self,e: Event, enabled: Optional[Set[str]]=None) -> List[Rule]:
+        if not isinstance(e, Event):
+            raise TypeError('event must be an Event')
+        if enabled is not None and (not isinstance(enabled, AbstractSet)
+                                    or not all(isinstance(rid, str) for rid in enabled)):
+            raise TypeError('enabled must be a set of rule-id strings or None')
         vals=[(e.action,'*'),(e.resource_class,'*'),(e.subject_class,'*')]
         out=[]; seen=set()
         for a,r,s in product(*vals):
@@ -507,6 +543,15 @@ class StaticIndex:
 
     def eval(self,trace: Sequence[Event], enabled: Optional[Set[str]]=None,
              state: Optional[SystemState]=None) -> EvalResult:
+        if isinstance(trace, (str, bytes)) or not isinstance(trace, Sequence):
+            raise TypeError('trace must be a sequence of Event instances')
+        if not all(isinstance(event, Event) for event in trace):
+            raise TypeError('trace must contain only Event instances')
+        if state is not None and not isinstance(state, SystemState):
+            raise TypeError('state must be a SystemState or None')
+        if enabled is not None and (not isinstance(enabled, AbstractSet)
+                                    or not all(isinstance(rid, str) for rid in enabled)):
+            raise TypeError('enabled must be a set of rule-id strings or None')
         if not trace:
             return EvalResult(DENY,GAP,(),(),0,0,self.policy.version)
         cand=self.candidates(trace[-1],enabled)

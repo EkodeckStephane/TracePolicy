@@ -1,4 +1,5 @@
 import sys, random
+import pytest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
@@ -216,3 +217,37 @@ def test_unsupported_guard_operators_are_rejected_at_construction():
             assert False,'unsupported comparison operator accepted by public constructor'
         except ValueError:
             pass
+
+
+def test_core_semantic_apis_reject_malformed_trace_policy_state_and_rule_inputs():
+    event=Event('api',0,'read','file','process')
+    policy=PolicyVersion('api',1,(Rule('allow',1,ALLOW,Selector()),))
+    state=SystemState()
+    with pytest.raises(TypeError,match='policy must be a PolicyVersion'):
+        reference_eval([event],None)
+    with pytest.raises(TypeError,match='trace must contain only Event'):
+        reference_eval([None],policy)
+    with pytest.raises(TypeError,match='state must be a SystemState'):
+        reference_eval([event],policy,state={})
+    with pytest.raises(TypeError,match='enabled must be a set'):
+        reference_eval([event],policy,enabled=['allow'])
+    with pytest.raises(TypeError,match='policy must be a PolicyVersion'):
+        StaticIndex(None)
+    index=StaticIndex(policy)
+    with pytest.raises(TypeError,match='trace must contain only Event'):
+        index.eval([None])
+    with pytest.raises(TypeError,match='event must be an Event'):
+        index.candidates(None)
+    with pytest.raises(TypeError,match='state must be a SystemState'):
+        classify_from_rules([event],policy.rules,state={})
+    with pytest.raises(TypeError,match='rules must contain only Rule'):
+        classify_from_rules([event],[None])
+    with pytest.raises(TypeError,match='state must be a SystemState'):
+        transition({},event)
+    with pytest.raises(TypeError,match='event must be an Event'):
+        transition(state,None)
+    with pytest.raises(TypeError,match='trace must contain only Event'):
+        derive_state([None])
+    with pytest.raises(TypeError,match='initial must be a SystemState'):
+        derive_state([event],initial={})
+    assert reference_eval([event],policy).alert_class == StaticIndex(policy).eval([event]).alert_class
