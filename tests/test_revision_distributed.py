@@ -112,3 +112,54 @@ def test_checkpoint_replay_and_idempotent_delivery(tmp_path):
     altered = policies(); altered[2] = PolicyVersion('lab', 2, (Rule('other', 0, ALLOW, Selector()),))
     with pytest.raises(IngestionError, match='immutable policies'):
         JournalCoordinator.restore(checkpoint, altered)
+
+
+@pytest.mark.parametrize('sources', ['AB', ['A', 1], ['']])
+def test_constructor_rejects_malformed_source_domains(sources):
+    with pytest.raises((TypeError, ValueError)):
+        JournalCoordinator(sources, policies(), [(0, 1)])
+
+
+@pytest.mark.parametrize('schedule', [[(True, 1)], [(float('nan'), 1)], [(0, True)], [(0, 99)]])
+def test_constructor_rejects_malformed_policy_schedules(schedule):
+    with pytest.raises(ValueError, match='schedule'):
+        JournalCoordinator(['A'], policies(), schedule)
+
+
+@pytest.mark.parametrize('budget', [True, -1, float('inf'), '1'])
+def test_constructor_rejects_invalid_lateness_budgets(budget):
+    with pytest.raises(ValueError, match='lateness'):
+        JournalCoordinator(['A'], policies(), [(0, 1)], budget)
+
+
+@pytest.mark.parametrize('observation', [
+    None,
+    Observation('A', True, 'x', 1, Event('e', 0, 'a', 'r', 's')),
+    Observation('A', 1, [], 1, Event('e', 0, 'a', 'r', 's')),
+    Observation('A', 1, 'x', True, Event('e', 0, 'a', 'r', 's')),
+])
+def test_record_rejects_malformed_observation_before_storing(observation):
+    coord = JournalCoordinator(['A'], policies(), [(0, 1)])
+    with pytest.raises(IngestionError, match='Observation|fields'):
+        coord.record(observation)
+    assert coord.summary()['observed'] == 0
+
+
+@pytest.mark.parametrize('received_at', [True, float('nan'), float('inf'), '2'])
+def test_record_rejects_invalid_receive_timestamps(received_at):
+    coord = JournalCoordinator(['A'], policies(), [(0, 1)])
+    event = Event('e', 0, 'read', 'lab', 'user')
+    with pytest.raises(IngestionError, match='received_at'):
+        coord.record(Observation('A', 1, 'x', 1, event), received_at=received_at)
+    assert coord.summary()['observed'] == 0
+
+
+@pytest.mark.parametrize('args', [
+    ([], 0, 0), ('A', True, 0), ('A', 0, True), ('A', 0, 0.5),
+    ('A', float('nan'), 0), ('A', float('inf'), 0),
+])
+def test_watermark_rejects_invalid_source_time_or_sequence(args):
+    coord = JournalCoordinator(['A'], policies(), [(0, 1)])
+    with pytest.raises(IngestionError, match='watermark'):
+        coord.watermark(*args)
+    assert coord.watermarks['A'] == []

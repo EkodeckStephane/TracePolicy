@@ -9,7 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from typing import Mapping
+from typing import Mapping, Sequence
 
 from trace_policy_engine import Event, PolicyVersion, reference_eval
 
@@ -47,14 +47,35 @@ class JournalCoordinator:
     """
     def __init__(self, sources, policies: Mapping[int, PolicyVersion], schedule,
                  max_lateness_s=None):
-        self.sources = tuple(sorted(sources))
-        if not self.sources or len(set(self.sources)) != len(self.sources):
+        if isinstance(sources, (str, bytes)) or not isinstance(sources, Sequence):
+            raise TypeError('sources must be a sequence of nonempty strings')
+        source_values = tuple(sources)
+        if (not source_values or any(not isinstance(s, str) or not s for s in source_values)
+                or len(set(source_values)) != len(source_values)):
             raise ValueError('sources must be unique and nonempty')
+        self.sources = tuple(sorted(source_values))
+        if not isinstance(policies, Mapping) or not policies:
+            raise TypeError('policies must be a nonempty version-to-policy mapping')
+        if any(type(v) is not int or not isinstance(p, PolicyVersion) or p.version != v
+               for v, p in policies.items()):
+            raise ValueError('policy keys must be integer versions matching PolicyVersion.version')
         self.policies = dict(policies)
-        if max_lateness_s is not None and max_lateness_s < 0:
-            raise ValueError('lateness budget must be nonnegative')
+        if max_lateness_s is not None:
+            if (isinstance(max_lateness_s, bool) or not isinstance(max_lateness_s, (int, float))
+                    or not math.isfinite(max_lateness_s) or max_lateness_s < 0):
+                raise ValueError('lateness budget must be a finite nonnegative number')
         self.max_lateness_s = max_lateness_s
-        self.schedule = tuple(sorted((float(t), int(v)) for t, v in schedule))
+        normalized = []
+        try:
+            for item in schedule:
+                t, v = item
+                if (isinstance(t, bool) or not isinstance(t, (int, float))
+                        or not math.isfinite(t) or type(v) is not int):
+                    raise ValueError
+                normalized.append((float(t), v))
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError('schedule entries must be finite-time/integer-version pairs') from exc
+        self.schedule = tuple(sorted(normalized))
         if not self.schedule or any(v not in self.policies for _, v in self.schedule):
             raise ValueError('schedule requires registered immutable policies')
         if len({t for t, _ in self.schedule}) != len(self.schedule):
@@ -71,6 +92,8 @@ class JournalCoordinator:
         self.cutoff = float('-inf')
 
     def version_at(self, ts):
+        if isinstance(ts, bool) or not isinstance(ts, (int, float)) or not math.isfinite(ts):
+            raise IngestionError('event time must be a finite number')
         choices = [v for t, v in self.schedule if t <= ts]
         if not choices:
             raise IngestionError('event precedes the first policy version')
@@ -82,10 +105,19 @@ class JournalCoordinator:
 
     def record(self, observation: Observation, received_at=None):
         o = observation
+        if not isinstance(o, Observation):
+            self._fail('record requires an Observation')
+        if (not isinstance(o.source, str) or type(o.source_seq) is not int
+                or not isinstance(o.trace_id, str) or type(o.policy_version) is not int
+                or not isinstance(o.event, Event)):
+            self._fail('observation fields have invalid types')
         if o.source not in self.sources or o.source_seq < 1 or not o.trace_id:
             self._fail('unknown source, invalid source sequence or missing trace scope')
         if not math.isfinite(o.event.ts) or not o.event.eid:
             self._fail('event identity and finite timestamp are required')
+        if received_at is not None and (isinstance(received_at, bool)
+                or not isinstance(received_at, (int, float)) or not math.isfinite(received_at)):
+            self._fail('received_at must be a finite number')
         payload = o.payload()
         if o.event.eid in self.records:
             if canonical(self.records[o.event.eid]) != canonical(payload):
@@ -110,7 +142,9 @@ class JournalCoordinator:
         return 'accepted'
 
     def watermark(self, source, event_time, through_seq):
-        if source not in self.sources or not math.isfinite(event_time) or through_seq < 0:
+        if (not isinstance(source, str) or source not in self.sources
+                or isinstance(event_time, bool) or not isinstance(event_time, (int, float))
+                or not math.isfinite(event_time) or type(through_seq) is not int or through_seq < 0):
             self._fail('invalid watermark')
         fences = self.watermarks[source]
         if fences and (event_time < fences[-1][0] or through_seq < fences[-1][1]):
@@ -119,7 +153,7 @@ class JournalCoordinator:
         self._flush()
 
     def close(self, source):
-        if source not in self.sources:
+        if not isinstance(source, str) or source not in self.sources:
             self._fail('unknown closing source')
         self.closed.add(source)
 
