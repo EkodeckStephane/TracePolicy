@@ -39,4 +39,3 @@ for item in bad:
     print("MISMATCH", *item)
 if bad:
     raise SystemExit(2)
-
