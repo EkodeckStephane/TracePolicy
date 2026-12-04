@@ -41,4 +41,3 @@ for relative in sorted(paths):
     rows.append(f"{digest}  {relative}")
 output.write_bytes(("\n".join(rows) + "\n").encode("utf-8"))
 print(f"FROZEN_PUBLICATION_PROTOCOL_V23_FILES={len(rows)}")
-
