@@ -359,6 +359,16 @@ def test_explainers_reject_nonpositive_max_units(max_units):
     with pytest.raises(ValueError,match='max_units must be positive'):
         tpe.exact_sufficiency_of_selected(trace,policy,set(),max_units=max_units)
 
+def test_explainers_enforce_hard_eighteen_unit_ceiling():
+    trace=[tpe.Event('e',0,'read','file','user')]
+    policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
+    for explain in (
+        lambda: tpe.min_explain_bruteforce(trace,policy,max_units=19),
+        lambda: tpe.exact_sufficiency_of_selected(trace,policy,set(),max_units=19),
+    ):
+        with pytest.raises(ValueError,match='hard prototype limit of 18'):
+            explain()
+
 def test_sufficiency_rejects_nonset_unit_selection():
     trace=[tpe.Event('e',0,'read','file','user')]
     policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))

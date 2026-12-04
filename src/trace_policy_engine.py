@@ -13,6 +13,17 @@ NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
 _COMPARISON_OPERATORS=frozenset({'==','!=','>','>=','<','<=','in','notin',
                                  'startswith','endswith','contains'})
 _COUNT_COMPARISON_OPERATORS=frozenset({'==','!=','>','>=','<','<='})
+MAX_EXPLANATION_UNITS=18
+
+
+def _validate_max_units(max_units: int) -> int:
+    if isinstance(max_units, bool) or not isinstance(max_units, int):
+        raise TypeError('max_units must be a positive integer')
+    if max_units < 1:
+        raise ValueError('max_units must be positive')
+    if max_units > MAX_EXPLANATION_UNITS:
+        raise ValueError(f'max_units must not exceed the hard prototype limit of {MAX_EXPLANATION_UNITS}')
+    return max_units
 
 
 class _FrozenList(Sequence):
@@ -827,10 +838,7 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
     one canonical policy evaluation. `max_units=18` is an explicit prototype
     safety bound; callers must use a different exact backend for larger universes.
     """
-    if isinstance(max_units, bool) or not isinstance(max_units, int):
-        raise TypeError('max_units must be a positive integer')
-    if max_units < 1:
-        raise ValueError('max_units must be positive')
+    _validate_max_units(max_units)
     event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
     factual=reference_eval(trace,policy)
     y=factual.alert_class
@@ -872,10 +880,7 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
 
 def exact_sufficiency_of_selected(trace: Sequence[Event], policy: PolicyVersion, selected_units:Set[str],
                                   horizon:int=4, max_units:int=18, relevant_only:bool=False):
-    if isinstance(max_units, bool) or not isinstance(max_units, int):
-        raise TypeError('max_units must be a positive integer')
-    if max_units < 1:
-        raise ValueError('max_units must be positive')
+    _validate_max_units(max_units)
     event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
     if not isinstance(selected_units, AbstractSet) or not all(isinstance(unit, str) for unit in selected_units):
         raise TypeError('selected_units must be a set of unit-name strings')

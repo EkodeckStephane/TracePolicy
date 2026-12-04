@@ -8,7 +8,9 @@ from dataclasses import asdict, dataclass
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
+import tempfile
 from typing import Mapping, Sequence
 
 from trace_policy_engine import Event, PolicyVersion, reference_eval
@@ -208,6 +210,15 @@ class JournalCoordinator:
                     errors=list(self.errors), decisions=list(self.decisions))
 
     def checkpoint(self, path):
+        """Persist a checksummed checkpoint with file and supported directory sync.
+
+        The temporary file is created beside the destination so replacement is
+        atomic on the same filesystem. POSIX directory fsync makes the rename
+        durable where the filesystem supports it. Python's portable Windows API
+        does not expose a directory handle suitable for fsync, so Windows gets
+        flushed file contents plus atomic replacement, with directory-entry
+        power-loss durability left to the platform/filesystem contract.
+        """
         fingerprints = {str(v): hashlib.sha256(canonical(asdict(p)).encode()).hexdigest()
                         for v, p in self.policies.items()}
         value = dict(schema=2, sources=self.sources, schedule=self.schedule,
@@ -218,9 +229,29 @@ class JournalCoordinator:
         value['sha256'] = hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(path.suffix + '.tmp')
-        temporary.write_text(canonical(value), encoding='utf-8')
-        temporary.replace(path)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                    mode='w', encoding='utf-8', newline='', dir=path.parent,
+                    prefix=path.name + '.', suffix='.tmp', delete=False) as stream:
+                temporary = Path(stream.name)
+                stream.write(canonical(value))
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, path)
+            temporary = None
+            if os.name == 'posix':
+                directory_fd = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+        finally:
+            if temporary is not None:
+                try:
+                    temporary.unlink()
+                except FileNotFoundError:
+                    pass
 
     @classmethod
     def restore(cls, path, policies):
