@@ -13,6 +13,17 @@ NOALERT='NoAlert'; VIOLATION='Violation'; CONFLICT='Conflict'; GAP='Gap'
 _COMPARISON_OPERATORS=frozenset({'==','!=','>','>=','<','<=','in','notin',
                                  'startswith','endswith','contains'})
 _COUNT_COMPARISON_OPERATORS=frozenset({'==','!=','>','>=','<','<='})
+MAX_EXPLANATION_UNITS=18
+
+
+def _validate_max_units(max_units: int) -> int:
+    if isinstance(max_units, bool) or not isinstance(max_units, int):
+        raise TypeError('max_units must be a positive integer')
+    if max_units < 1:
+        raise ValueError('max_units must be positive')
+    if max_units > MAX_EXPLANATION_UNITS:
+        raise ValueError(f'max_units must not exceed the hard prototype limit of {MAX_EXPLANATION_UNITS}')
+    return max_units
 
 
 class _FrozenList(Sequence):
@@ -226,7 +237,7 @@ class SystemState:
 
 
 def transition(state: SystemState, event: Event) -> SystemState:
-    """Deterministic default transition δ.
+    """Deterministic default transition Î´.
 
     The state intentionally exposes only generic monitor counters. Dataset adapters may
     add state values before evaluation, but they must do so deterministically and record
@@ -281,7 +292,7 @@ class Selector:
 class Guard:
     """Decidable monitorable guard.
 
-    This implements a concrete subset/realisation of L5 §Rule language:
+    This implements a concrete subset/realisation of L5 Â§Rule language:
     current-event atoms, state atoms, Seen, Count, Seq, and recursive Boolean
     combinations. String operators are finite/decidable.
     """
@@ -827,10 +838,7 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
     one canonical policy evaluation. `max_units=18` is an explicit prototype
     safety bound; callers must use a different exact backend for larger universes.
     """
-    if isinstance(max_units, bool) or not isinstance(max_units, int):
-        raise TypeError('max_units must be a positive integer')
-    if max_units < 1:
-        raise ValueError('max_units must be positive')
+    _validate_max_units(max_units)
     event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
     factual=reference_eval(trace,policy)
     y=factual.alert_class
@@ -872,10 +880,7 @@ def min_explain_bruteforce(trace: Sequence[Event], policy: PolicyVersion, horizo
 
 def exact_sufficiency_of_selected(trace: Sequence[Event], policy: PolicyVersion, selected_units:Set[str],
                                   horizon:int=4, max_units:int=18, relevant_only:bool=False):
-    if isinstance(max_units, bool) or not isinstance(max_units, int):
-        raise TypeError('max_units must be a positive integer')
-    if max_units < 1:
-        raise ValueError('max_units must be positive')
+    _validate_max_units(max_units)
     event_positions,rule_ids,units=explanation_unit_info(trace,policy,horizon,relevant_only)
     if not isinstance(selected_units, AbstractSet) or not all(isinstance(unit, str) for unit in selected_units):
         raise TypeError('selected_units must be a set of unit-name strings')
@@ -938,3 +943,4 @@ def mutate_redundancy(policy:PolicyVersion,target_rid:str,new_version:int)->Poli
 def mutate_gap(policy:PolicyVersion,target_rids:Sequence[str],new_version:int)->PolicyVersion:
     rm=set(target_rids)
     return PolicyVersion(policy.pid,new_version,tuple(r for r in policy.rules if r.rid not in rm))
+
