@@ -374,4 +374,3 @@ def test_sufficiency_rejects_nonset_unit_selection():
     policy=tpe.PolicyVersion('domain',1,(tpe.Rule('D',1,tpe.DENY,tpe.Selector()),))
     with pytest.raises(TypeError,match='selected_units must be a set'):
         tpe.exact_sufficiency_of_selected(trace,policy,['r:D'])
-
