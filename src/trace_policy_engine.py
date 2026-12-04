@@ -237,7 +237,7 @@ class SystemState:
 
 
 def transition(state: SystemState, event: Event) -> SystemState:
-    """Deterministic default transition Î´.
+    """Deterministic default transition δ.
 
     The state intentionally exposes only generic monitor counters. Dataset adapters may
     add state values before evaluation, but they must do so deterministically and record
@@ -292,7 +292,7 @@ class Selector:
 class Guard:
     """Decidable monitorable guard.
 
-    This implements a concrete subset/realisation of L5 Â§Rule language:
+    This implements a concrete subset/realisation of L5 §Rule language:
     current-event atoms, state atoms, Seen, Count, Seq, and recursive Boolean
     combinations. String operators are finite/decidable.
     """
@@ -943,4 +943,3 @@ def mutate_redundancy(policy:PolicyVersion,target_rid:str,new_version:int)->Poli
 def mutate_gap(policy:PolicyVersion,target_rids:Sequence[str],new_version:int)->PolicyVersion:
     rm=set(target_rids)
     return PolicyVersion(policy.pid,new_version,tuple(r for r in policy.rules if r.rid not in rm))
-
